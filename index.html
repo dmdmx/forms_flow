@@ -2,11 +2,16 @@
 <html lang="es" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1e1f29" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FormFlow" />
   <title>FormFlow Studio | Creador & Bóveda de Formularios</title>
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -20,32 +25,34 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
   <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-          },
-          colors: {
-            dracula: {
-              bg: '#1e1f29',
-              surface: '#282a36',
-              current: '#44475a',
-              fg: '#f8f8f2',
-              comment: '#6272a4',
-              cyan: '#8be9fd',
-              green: '#50fa7b',
-              orange: '#ffb86c',
-              pink: '#ff79c6',
-              purple: '#bd93f9',
-              red: '#ff5555',
-              yellow: '#f1fa8c',
+    if (window.tailwind) {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+            },
+            colors: {
+              dracula: {
+                bg: '#1e1f29',
+                surface: '#282a36',
+                current: '#44475a',
+                fg: '#f8f8f2',
+                comment: '#6272a4',
+                cyan: '#8be9fd',
+                green: '#50fa7b',
+                orange: '#ffb86c',
+                pink: '#ff79c6',
+                purple: '#bd93f9',
+                red: '#ff5555',
+                yellow: '#f1fa8c',
+              }
             }
           }
         }
-      }
-    };
+      };
+    }
   </script>
 
   <style>
@@ -55,6 +62,10 @@
       font-family: 'Inter', sans-serif;
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: none;
+    }
+
+    .safe-area-pb {
+      padding-bottom: max(0.375rem, env(safe-area-inset-bottom));
     }
 
     /* Scrollbar sutil estilo Dracula */
@@ -96,28 +107,41 @@
        HEADER SUPERIOR (App Bar)
   ========================================================== -->
   <header class="sticky top-0 z-30 bg-dracula-surface/95 backdrop-blur-md border-b border-dracula-current/60 px-4 py-3">
-    <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-dracula-purple to-dracula-pink flex items-center justify-center shadow-lg shadow-dracula-purple/20">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-dracula-purple to-dracula-pink flex items-center justify-center shadow-lg shadow-dracula-purple/20 shrink-0">
           <i data-lucide="file-spreadsheet" class="w-5 h-5 text-dracula-bg stroke-[2.4]"></i>
         </div>
-        <div>
+        <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold tracking-tight leading-none flex items-center gap-1.5">
             FormFlow <span class="text-xs font-semibold px-1.5 py-0.5 rounded-md bg-dracula-purple/20 text-dracula-purple">Studio</span>
           </h1>
-          <p id="header-subtitle" class="text-[11px] text-dracula-comment mt-0.5 truncate max-w-[190px] sm:max-w-xs">
+          <p id="header-subtitle" class="text-[11px] text-dracula-comment mt-0.5 truncate max-w-[160px] sm:max-w-xs">
             Creador y Bóveda de Formularios
           </p>
         </div>
       </div>
 
-      <!-- Selector rápido de Formulario Activo (visible en sub-vistas de estudio) -->
-      <div class="flex items-center gap-2">
-        <div id="active-form-pill" class="hidden sm:flex items-center gap-2 bg-dracula-bg border border-dracula-current rounded-xl px-3 py-1.5 text-xs">
-          <span id="active-form-dot" class="w-2.5 h-2.5 rounded-full bg-dracula-purple"></span>
-          <span id="active-form-name" class="font-medium max-w-[160px] truncate">Formulario activo</span>
-        </div>
-        <button onclick="openHelpModal()" title="Guía rápida e integración" class="p-2.5 rounded-xl bg-dracula-bg hover:bg-dracula-current/60 border border-dracula-current/70 text-dracula-cyan transition">
+      <!-- Selector rápido de Formulario Activo (visible en móvil y desktop) -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="active-form-pill"
+          type="button"
+          onclick="switchMainTab('dashboard')"
+          title="Cambiar formulario activo"
+          aria-label="Ver o cambiar formulario activo"
+          class="hidden items-center gap-1.5 sm:gap-2 bg-dracula-bg hover:bg-dracula-current/50 border border-dracula-current rounded-xl px-2.5 sm:px-3 py-1.5 text-xs transition"
+        >
+          <span id="active-form-dot" class="w-2.5 h-2.5 rounded-full bg-dracula-purple shrink-0"></span>
+          <span id="active-form-name" class="font-medium max-w-[95px] sm:max-w-[160px] truncate">Formulario activo</span>
+        </button>
+        <button
+          type="button"
+          onclick="openHelpModal()"
+          title="Guía rápida e integración"
+          aria-label="Abrir guía rápida e integración"
+          class="p-2.5 rounded-xl bg-dracula-bg hover:bg-dracula-current/60 border border-dracula-current/70 text-dracula-cyan transition"
+        >
           <i data-lucide="sparkles" class="w-4 h-4"></i>
         </button>
       </div>
@@ -135,11 +159,11 @@
     <section id="view-dashboard" class="fade-in space-y-5">
       <!-- Switcher entre Formularios Nativos y Bóveda Google Forms -->
       <div class="bg-dracula-surface p-1.5 rounded-2xl border border-dracula-current/60 grid grid-cols-2 gap-1.5">
-        <button id="subtab-native" onclick="switchLibraryMode('native')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition bg-dracula-purple text-dracula-bg shadow">
+        <button id="subtab-native" type="button" onclick="switchLibraryMode('native')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition bg-dracula-purple text-dracula-bg shadow">
           <i data-lucide="layout-list" class="w-4 h-4"></i>
           <span>Mis Formularios (<span id="count-native">0</span>)</span>
         </button>
-        <button id="subtab-vault" onclick="switchLibraryMode('vault')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition text-dracula-fg/80 hover:bg-dracula-current/40">
+        <button id="subtab-vault" type="button" onclick="switchLibraryMode('vault')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition text-dracula-fg/80 hover:bg-dracula-current/40">
           <i data-lucide="link-2" class="w-4 h-4 text-dracula-cyan"></i>
           <span>Bóveda Google (<span id="count-vault">0</span>)</span>
         </button>
@@ -150,9 +174,9 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-lg font-bold text-dracula-fg">Formularios Nativos</h2>
-            <p class="text-xs text-dracula-comment">Crea, edita, recopila respuestas offline y exporta a CSV.</p>
+            <p class="text-xs text-dracula-comment">Crea, edita, recopila respuestas localmente y exporta a CSV.</p>
           </div>
-          <button onclick="createNewNativeForm()" class="w-full sm:w-auto py-3 px-4 rounded-xl bg-dracula-green hover:bg-dracula-green/90 text-dracula-bg font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-dracula-green/15 transition active:scale-[0.99]">
+          <button type="button" onclick="createNewNativeForm()" class="w-full sm:w-auto py-3 px-4 rounded-xl bg-dracula-green hover:bg-dracula-green/90 text-dracula-bg font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-dracula-green/15 transition active:scale-[0.99]">
             <i data-lucide="plus-circle" class="w-4 h-4 stroke-[2.5]"></i>
             <span>Nuevo Formulario</span>
           </button>
@@ -173,23 +197,58 @@
             </h2>
             <p class="text-xs text-dracula-comment">Organiza enlaces de edición y respuesta de Google Forms en un solo lugar.</p>
           </div>
-          <button onclick="openVaultModal()" class="w-full sm:w-auto py-3 px-4 rounded-xl bg-dracula-cyan hover:bg-dracula-cyan/90 text-dracula-bg font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-dracula-cyan/15 transition active:scale-[0.99]">
+          <button type="button" onclick="openVaultModal()" class="w-full sm:w-auto py-3 px-4 rounded-xl bg-dracula-cyan hover:bg-dracula-cyan/90 text-dracula-bg font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-dracula-cyan/15 transition active:scale-[0.99]">
             <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
             <span>Guardar Enlace Google</span>
           </button>
         </div>
 
+        <!-- Buscador de Bóveda -->
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-dracula-comment absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="vault-search-input"
+            type="search"
+            placeholder="Buscar por nombre, cliente o URL..."
+            aria-label="Buscar enlaces en la bóveda"
+            oninput="setVaultSearch(this.value)"
+            class="w-full bg-dracula-surface border border-dracula-current focus:border-dracula-cyan rounded-xl pl-10 pr-3.5 py-2.5 text-xs sm:text-sm text-dracula-fg placeholder:text-dracula-comment outline-none transition"
+          />
+        </div>
+
         <!-- Filtro de categorías de bóveda -->
         <div class="flex items-center gap-2 overflow-x-auto pb-1" id="vault-filters">
-          <button onclick="setVaultFilter('ALL')" data-filter="ALL" class="vault-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-dracula-purple text-dracula-bg whitespace-nowrap">Todos</button>
-          <button onclick="setVaultFilter('Clientes')" data-filter="Clientes" class="vault-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-dracula-surface text-dracula-fg/80 border border-dracula-current whitespace-nowrap">Clientes</button>
-          <button onclick="setVaultFilter('Encuestas')" data-filter="Encuestas" class="vault-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-dracula-surface text-dracula-fg/80 border border-dracula-current whitespace-nowrap">Encuestas</button>
-          <button onclick="setVaultFilter('Eventos')" data-filter="Eventos" class="vault-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-dracula-surface text-dracula-fg/80 border border-dracula-current whitespace-nowrap">Eventos</button>
-          <button onclick="setVaultFilter('Interno')" data-filter="Interno" class="vault-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-dracula-surface text-dracula-fg/80 border border-dracula-current whitespace-nowrap">Interno</button>
+          <button type="button" onclick="setVaultFilter('ALL')" data-filter="ALL" class="vault-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-dracula-purple text-dracula-bg whitespace-nowrap">Todos</button>
+          <button type="button" onclick="setVaultFilter('Clientes')" data-filter="Clientes" class="vault-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-dracula-surface text-dracula-fg/80 border border-dracula-current whitespace-nowrap">Clientes</button>
+          <button type="button" onclick="setVaultFilter('Encuestas')" data-filter="Encuestas" class="vault-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-dracula-surface text-dracula-fg/80 border border-dracula-current whitespace-nowrap">Encuestas</button>
+          <button type="button" onclick="setVaultFilter('Eventos')" data-filter="Eventos" class="vault-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-dracula-surface text-dracula-fg/80 border border-dracula-current whitespace-nowrap">Eventos</button>
+          <button type="button" onclick="setVaultFilter('Interno')" data-filter="Interno" class="vault-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-dracula-surface text-dracula-fg/80 border border-dracula-current whitespace-nowrap">Interno</button>
         </div>
 
         <div id="vault-links-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           <!-- Renderizado dinámico JS -->
+        </div>
+      </div>
+
+      <!-- RESPALDO LOCAL (JSON) -->
+      <div class="bg-dracula-surface/80 rounded-2xl border border-dracula-current/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 class="text-xs sm:text-sm font-bold text-dracula-fg flex items-center gap-1.5">
+            <i data-lucide="shield-check" class="w-4 h-4 text-dracula-green"></i>
+            Copia de seguridad local (JSON)
+          </h3>
+          <p class="text-[11px] text-dracula-comment mt-0.5">
+            Tus datos viven en este navegador. Exporta un respaldo para guardarlos o moverlos a otro dispositivo.
+          </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="exportBackupJson()" class="flex-1 sm:flex-initial py-2 px-3 rounded-xl bg-dracula-bg hover:bg-dracula-current border border-dracula-current text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-dracula-cyan"></i> Exportar
+          </button>
+          <button type="button" onclick="triggerImportBackup()" class="flex-1 sm:flex-initial py-2 px-3 rounded-xl bg-dracula-bg hover:bg-dracula-current border border-dracula-current text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="upload" class="w-3.5 h-3.5 text-dracula-purple"></i> Importar
+          </button>
+          <input type="file" id="backup-file-input" accept="application/json,.json" class="hidden" onchange="handleImportBackup(event)" />
         </div>
       </div>
     </section>
@@ -205,12 +264,12 @@
           <div class="flex items-center justify-between gap-2">
             <span class="text-[11px] font-bold uppercase tracking-wider text-dracula-comment">Configuración General</span>
             <!-- Selector de Color de Acento -->
-            <div class="flex items-center gap-1.5" title="Color de acento">
-              <button onclick="updateFormAccent('#bd93f9')" class="w-6 h-6 rounded-full bg-[#bd93f9] ring-2 ring-offset-2 ring-offset-dracula-surface ring-transparent hover:scale-110 transition" data-color="#bd93f9"></button>
-              <button onclick="updateFormAccent('#8be9fd')" class="w-6 h-6 rounded-full bg-[#8be9fd] ring-2 ring-offset-2 ring-offset-dracula-surface ring-transparent hover:scale-110 transition" data-color="#8be9fd"></button>
-              <button onclick="updateFormAccent('#50fa7b')" class="w-6 h-6 rounded-full bg-[#50fa7b] ring-2 ring-offset-2 ring-offset-dracula-surface ring-transparent hover:scale-110 transition" data-color="#50fa7b"></button>
-              <button onclick="updateFormAccent('#ff79c6')" class="w-6 h-6 rounded-full bg-[#ff79c6] ring-2 ring-offset-2 ring-offset-dracula-surface ring-transparent hover:scale-110 transition" data-color="#ff79c6"></button>
-              <button onclick="updateFormAccent('#ffb86c')" class="w-6 h-6 rounded-full bg-[#ffb86c] ring-2 ring-offset-2 ring-offset-dracula-surface ring-transparent hover:scale-110 transition" data-color="#ffb86c"></button>
+            <div class="flex items-center gap-1.5" role="group" aria-label="Color de acento">
+              <button type="button" onclick="updateFormAccent('#bd93f9')" aria-label="Color púrpura" class="w-6 h-6 rounded-full bg-[#bd93f9] ring-2 ring-offset-2 ring-offset-dracula-surface ring-transparent hover:scale-110 transition" data-color="#bd93f9"></button>
+              <button type="button" onclick="updateFormAccent('#8be9fd')" aria-label="Color cian" class="w-6 h-6 rounded-full bg-[#8be9fd] ring-2 ring-offset-2 ring-offset-dracula-surface ring-transparent hover:scale-110 transition" data-color="#8be9fd"></button>
+              <button type="button" onclick="updateFormAccent('#50fa7b')" aria-label="Color verde" class="w-6 h-6 rounded-full bg-[#50fa7b] ring-2 ring-offset-2 ring-offset-dracula-surface ring-transparent hover:scale-110 transition" data-color="#50fa7b"></button>
+              <button type="button" onclick="updateFormAccent('#ff79c6')" aria-label="Color rosa" class="w-6 h-6 rounded-full bg-[#ff79c6] ring-2 ring-offset-2 ring-offset-dracula-surface ring-transparent hover:scale-110 transition" data-color="#ff79c6"></button>
+              <button type="button" onclick="updateFormAccent('#ffb86c')" aria-label="Color naranja" class="w-6 h-6 rounded-full bg-[#ffb86c] ring-2 ring-offset-2 ring-offset-dracula-surface ring-transparent hover:scale-110 transition" data-color="#ffb86c"></button>
             </div>
           </div>
 
@@ -218,6 +277,7 @@
             id="builder-title"
             type="text"
             placeholder="Título del formulario"
+            aria-label="Título del formulario"
             oninput="updateFormMeta('title', this.value)"
             class="w-full bg-dracula-bg/80 border border-dracula-current focus:border-dracula-purple rounded-xl px-3.5 py-2.5 text-lg sm:text-xl font-bold text-dracula-fg outline-none transition"
           />
@@ -226,6 +286,7 @@
             id="builder-desc"
             rows="2"
             placeholder="Descripción o instrucciones para quienes responden..."
+            aria-label="Descripción del formulario"
             oninput="updateFormMeta('description', this.value)"
             class="w-full bg-dracula-bg/80 border border-dracula-current focus:border-dracula-purple rounded-xl px-3.5 py-2 text-xs sm:text-sm text-dracula-fg/90 outline-none resize-none transition"
           ></textarea>
@@ -244,28 +305,28 @@
           Agregar nueva pregunta:
         </p>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <button onclick="addQuestion('short_text')" class="p-2.5 rounded-xl bg-dracula-bg hover:bg-dracula-current/60 border border-dracula-current text-xs font-medium flex items-center gap-2 transition">
+          <button type="button" onclick="addQuestion('short_text')" class="p-2.5 rounded-xl bg-dracula-bg hover:bg-dracula-current/60 border border-dracula-current text-xs font-medium flex items-center gap-2 transition">
             <i data-lucide="minus" class="w-4 h-4 text-dracula-cyan"></i> Texto corto
           </button>
-          <button onclick="addQuestion('paragraph')" class="p-2.5 rounded-xl bg-dracula-bg hover:bg-dracula-current/60 border border-dracula-current text-xs font-medium flex items-center gap-2 transition">
+          <button type="button" onclick="addQuestion('paragraph')" class="p-2.5 rounded-xl bg-dracula-bg hover:bg-dracula-current/60 border border-dracula-current text-xs font-medium flex items-center gap-2 transition">
             <i data-lucide="align-left" class="w-4 h-4 text-dracula-cyan"></i> Párrafo
           </button>
-          <button onclick="addQuestion('radio')" class="p-2.5 rounded-xl bg-dracula-bg hover:bg-dracula-current/60 border border-dracula-current text-xs font-medium flex items-center gap-2 transition">
+          <button type="button" onclick="addQuestion('radio')" class="p-2.5 rounded-xl bg-dracula-bg hover:bg-dracula-current/60 border border-dracula-current text-xs font-medium flex items-center gap-2 transition">
             <i data-lucide="circle-dot" class="w-4 h-4 text-dracula-purple"></i> Opción múltiple
           </button>
-          <button onclick="addQuestion('checkbox')" class="p-2.5 rounded-xl bg-dracula-bg hover:bg-dracula-current/60 border border-dracula-current text-xs font-medium flex items-center gap-2 transition">
+          <button type="button" onclick="addQuestion('checkbox')" class="p-2.5 rounded-xl bg-dracula-bg hover:bg-dracula-current/60 border border-dracula-current text-xs font-medium flex items-center gap-2 transition">
             <i data-lucide="check-square" class="w-4 h-4 text-dracula-green"></i> Casillas
           </button>
-          <button onclick="addQuestion('dropdown')" class="p-2.5 rounded-xl bg-dracula-bg hover:bg-dracula-current/60 border border-dracula-current text-xs font-medium flex items-center gap-2 transition">
+          <button type="button" onclick="addQuestion('dropdown')" class="p-2.5 rounded-xl bg-dracula-bg hover:bg-dracula-current/60 border border-dracula-current text-xs font-medium flex items-center gap-2 transition">
             <i data-lucide="chevron-down-square" class="w-4 h-4 text-dracula-pink"></i> Desplegable
           </button>
-          <button onclick="addQuestion('scale')" class="p-2.5 rounded-xl bg-dracula-bg hover:bg-dracula-current/60 border border-dracula-current text-xs font-medium flex items-center gap-2 transition">
+          <button type="button" onclick="addQuestion('scale')" class="p-2.5 rounded-xl bg-dracula-bg hover:bg-dracula-current/60 border border-dracula-current text-xs font-medium flex items-center gap-2 transition">
             <i data-lucide="sliders-horizontal" class="w-4 h-4 text-dracula-orange"></i> Escala lineal
           </button>
-          <button onclick="addQuestion('date')" class="p-2.5 rounded-xl bg-dracula-bg hover:bg-dracula-current/60 border border-dracula-current text-xs font-medium flex items-center gap-2 transition">
+          <button type="button" onclick="addQuestion('date')" class="p-2.5 rounded-xl bg-dracula-bg hover:bg-dracula-current/60 border border-dracula-current text-xs font-medium flex items-center gap-2 transition">
             <i data-lucide="calendar" class="w-4 h-4 text-dracula-yellow"></i> Fecha
           </button>
-          <button onclick="switchMainTab('preview')" class="p-2.5 rounded-xl bg-dracula-purple/20 hover:bg-dracula-purple/30 border border-dracula-purple/40 text-dracula-purple text-xs font-bold flex items-center justify-center gap-1.5 transition">
+          <button type="button" onclick="switchMainTab('preview')" class="p-2.5 rounded-xl bg-dracula-purple/20 hover:bg-dracula-purple/30 border border-dracula-purple/40 text-dracula-purple text-xs font-bold flex items-center justify-center gap-1.5 transition">
             <i data-lucide="eye" class="w-4 h-4"></i> Probar vista
           </button>
         </div>
@@ -280,7 +341,7 @@
         <span class="text-xs text-dracula-cyan font-medium flex items-center gap-1.5">
           <i data-lucide="smartphone" class="w-4 h-4"></i> Vista previa interactiva (Modo encuestado)
         </span>
-        <button onclick="switchMainTab('builder')" class="text-xs font-semibold text-dracula-purple hover:underline">
+        <button type="button" onclick="switchMainTab('builder')" class="text-xs font-semibold text-dracula-purple hover:underline">
           Volver a editar
         </button>
       </div>
@@ -318,13 +379,13 @@
         </div>
         <h3 class="text-xl font-bold text-dracula-fg">¡Respuesta registrada!</h3>
         <p class="text-sm text-dracula-fg/80 max-w-md mx-auto">
-          Los datos se guardaron localmente en tu dispositivo <span id="webhook-status-msg" class="text-dracula-cyan font-medium"></span>.
+          Los datos se guardaron localmente en tu dispositivo<span id="webhook-status-msg" class="text-dracula-cyan font-medium"></span>.
         </p>
         <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-2">
-          <button onclick="resetPreviewForm()" class="w-full sm:w-auto py-2.5 px-4 rounded-xl bg-dracula-bg border border-dracula-current text-xs font-semibold hover:bg-dracula-current/50 transition">
+          <button type="button" onclick="resetPreviewForm()" class="w-full sm:w-auto py-2.5 px-4 rounded-xl bg-dracula-bg border border-dracula-current text-xs font-semibold hover:bg-dracula-current/50 transition">
             Enviar otra respuesta
           </button>
-          <button onclick="switchMainTab('responses')" class="w-full sm:w-auto py-2.5 px-4 rounded-xl bg-dracula-green text-dracula-bg text-xs font-bold hover:opacity-90 transition">
+          <button type="button" onclick="switchMainTab('responses')" class="w-full sm:w-auto py-2.5 px-4 rounded-xl bg-dracula-green text-dracula-bg text-xs font-bold hover:opacity-90 transition">
             Ver resultados y gráficos
           </button>
         </div>
@@ -338,20 +399,20 @@
       <!-- KPI y Acciones de Exportación -->
       <div class="bg-dracula-surface rounded-2xl border border-dracula-current/70 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="flex items-center gap-3.5">
-          <div class="w-12 h-12 rounded-2xl bg-dracula-purple/20 text-dracula-purple flex items-center justify-center font-extrabold text-xl" id="responses-total-badge">
+          <div class="w-12 h-12 rounded-2xl bg-dracula-purple/20 text-dracula-purple flex items-center justify-center font-extrabold text-xl shrink-0" id="responses-total-badge">
             0
           </div>
-          <div>
+          <div class="min-w-0">
             <h2 class="text-base sm:text-lg font-bold">Respuestas recopiladas</h2>
-            <p class="text-xs text-dracula-comment" id="responses-form-label">Formulario actual</p>
+            <p class="text-xs text-dracula-comment truncate" id="responses-form-label">Formulario actual</p>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <button onclick="exportResponsesToCSV()" class="flex-1 sm:flex-initial py-2.5 px-3.5 rounded-xl bg-dracula-green text-dracula-bg font-bold text-xs flex items-center justify-center gap-1.5 hover:opacity-90 transition">
+          <button type="button" onclick="exportResponsesToCSV()" class="flex-1 sm:flex-initial py-2.5 px-3.5 rounded-xl bg-dracula-green text-dracula-bg font-bold text-xs flex items-center justify-center gap-1.5 hover:opacity-90 transition">
             <i data-lucide="download" class="w-4 h-4"></i> Exportar CSV / Excel
           </button>
-          <button onclick="clearCurrentFormResponses()" class="py-2.5 px-3 rounded-xl bg-dracula-bg hover:bg-dracula-red/20 border border-dracula-current text-dracula-red text-xs font-semibold flex items-center gap-1.5 transition" title="Vaciar respuestas">
+          <button type="button" onclick="clearCurrentFormResponses()" class="py-2.5 px-3 rounded-xl bg-dracula-bg hover:bg-dracula-red/20 border border-dracula-current text-dracula-red text-xs font-semibold flex items-center gap-1.5 transition" title="Vaciar respuestas" aria-label="Vaciar todas las respuestas del formulario">
             <i data-lucide="trash-2" class="w-4 h-4"></i>
           </button>
         </div>
@@ -359,12 +420,12 @@
 
       <!-- Configuración de Webhook (Google Sheets / Apps Script / Make / Zapier) -->
       <div class="bg-dracula-surface rounded-2xl border border-dracula-current/70 p-4 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <label class="text-xs font-bold text-dracula-cyan flex items-center gap-1.5">
-            <i data-lucide="webhook" class="w-4 h-4"></i>
-            Conectar Webhook en tiempo real (Google Apps Script / Make / Zapier)
+        <div class="flex items-center justify-between gap-2">
+          <label for="webhook-url-input" class="text-xs font-bold text-dracula-cyan flex items-center gap-1.5">
+            <i data-lucide="webhook" class="w-4 h-4 shrink-0"></i>
+            <span>Conectar Webhook en tiempo real (Google Apps Script / Make / Zapier)</span>
           </label>
-          <span id="webhook-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-dracula-current text-dracula-fg/70 font-semibold">Inactivo</span>
+          <span id="webhook-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-dracula-current text-dracula-fg/70 font-semibold shrink-0">Inactivo</span>
         </div>
         <div class="flex flex-col sm:flex-row gap-2">
           <input
@@ -373,10 +434,20 @@
             placeholder="https://script.google.com/macros/s/.../exec"
             class="flex-1 bg-dracula-bg border border-dracula-current focus:border-dracula-cyan rounded-xl px-3 py-2 text-xs text-dracula-fg outline-none"
           />
-          <button onclick="saveWebhookUrl()" class="py-2 px-4 rounded-xl bg-dracula-cyan text-dracula-bg font-bold text-xs hover:opacity-90 transition">
+          <button type="button" onclick="saveWebhookUrl()" class="py-2 px-4 rounded-xl bg-dracula-cyan text-dracula-bg font-bold text-xs hover:opacity-90 transition">
             Guardar Webhook
           </button>
         </div>
+      </div>
+
+      <!-- Switcher Resumen / Individual -->
+      <div id="responses-mode-tabs" class="hidden bg-dracula-surface p-1 rounded-2xl border border-dracula-current/60 grid grid-cols-2 gap-1">
+        <button id="resp-tab-summary" type="button" onclick="switchResponsesMode('summary')" class="py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-dracula-purple text-dracula-bg shadow transition">
+          <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i> Resumen (Gráficos)
+        </button>
+        <button id="resp-tab-individual" type="button" onclick="switchResponsesMode('individual')" class="py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 text-dracula-fg/80 hover:bg-dracula-current/40 transition">
+          <i data-lucide="list-checks" class="w-3.5 h-3.5"></i> Individual (Envíos)
+        </button>
       </div>
 
       <!-- Contenedor de Gráficos y Listados de Respuestas -->
@@ -390,24 +461,24 @@
   <!-- =========================================================
        NAVEGACIÓN INFERIOR ESTILO APP MÓVIL (Bottom Tab Bar)
   ========================================================== -->
-  <nav class="fixed bottom-0 inset-x-0 z-30 bg-dracula-surface/95 backdrop-blur-md border-t border-dracula-current/70 px-2 py-1.5 safe-area-pb">
+  <nav aria-label="Navegación principal" class="fixed bottom-0 inset-x-0 z-30 bg-dracula-surface/95 backdrop-blur-md border-t border-dracula-current/70 px-2 py-1.5 safe-area-pb">
     <div class="max-w-xl mx-auto grid grid-cols-4 gap-1">
-      <button onclick="switchMainTab('dashboard')" data-nav="dashboard" class="nav-tab-btn py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-1 text-dracula-purple bg-dracula-purple/15 transition">
+      <button type="button" onclick="switchMainTab('dashboard')" data-nav="dashboard" class="nav-tab-btn py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-1 text-dracula-purple bg-dracula-purple/15 transition">
         <i data-lucide="folder-kanban" class="w-5 h-5"></i>
         <span class="text-[11px] font-semibold">Inicio</span>
       </button>
 
-      <button onclick="switchMainTab('builder')" data-nav="builder" class="nav-tab-btn py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-1 text-dracula-fg/70 hover:text-dracula-fg transition">
+      <button type="button" onclick="switchMainTab('builder')" data-nav="builder" class="nav-tab-btn py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-1 text-dracula-fg/70 hover:text-dracula-fg transition">
         <i data-lucide="edit-3" class="w-5 h-5"></i>
         <span class="text-[11px] font-semibold">Constructor</span>
       </button>
 
-      <button onclick="switchMainTab('preview')" data-nav="preview" class="nav-tab-btn py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-1 text-dracula-fg/70 hover:text-dracula-fg transition">
+      <button type="button" onclick="switchMainTab('preview')" data-nav="preview" class="nav-tab-btn py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-1 text-dracula-fg/70 hover:text-dracula-fg transition">
         <i data-lucide="play-circle" class="w-5 h-5"></i>
         <span class="text-[11px] font-semibold">Responder</span>
       </button>
 
-      <button onclick="switchMainTab('responses')" data-nav="responses" class="nav-tab-btn py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-1 text-dracula-fg/70 hover:text-dracula-fg transition relative">
+      <button type="button" onclick="switchMainTab('responses')" data-nav="responses" class="nav-tab-btn py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-1 text-dracula-fg/70 hover:text-dracula-fg transition relative">
         <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
         <span class="text-[11px] font-semibold">Respuestas</span>
         <span id="nav-responses-dot" class="hidden absolute top-1.5 right-4 w-2 h-2 rounded-full bg-dracula-green"></span>
@@ -418,14 +489,14 @@
   <!-- =========================================================
        MODAL 1: AGREGAR / EDITAR ENLACE DE GOOGLE FORMS EN BÓVEDA
   ========================================================== -->
-  <div id="vault-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="vault-modal" role="dialog" aria-modal="true" aria-labelledby="vault-modal-title" onclick="if (event.target === this) closeVaultModal()" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-dracula-surface border border-dracula-current w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-4 fade-in">
       <div class="flex items-center justify-between">
         <h3 id="vault-modal-title" class="text-base font-bold text-dracula-fg flex items-center gap-2">
           <i data-lucide="link" class="w-4 h-4 text-dracula-cyan"></i>
           Guardar Google Form en Bóveda
         </h3>
-        <button onclick="closeVaultModal()" class="p-1.5 rounded-lg bg-dracula-bg text-dracula-comment hover:text-dracula-fg">
+        <button type="button" onclick="closeVaultModal()" aria-label="Cerrar modal" class="p-1.5 rounded-lg bg-dracula-bg text-dracula-comment hover:text-dracula-fg">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
@@ -434,17 +505,17 @@
         <input type="hidden" id="vault-edit-id" />
 
         <div>
-          <label class="block text-xs font-semibold text-dracula-fg/80 mb-1">Nombre del Formulario *</label>
+          <label for="vault-title" class="block text-xs font-semibold text-dracula-fg/80 mb-1">Nombre del Formulario *</label>
           <input id="vault-title" required type="text" placeholder="Ej. Encuesta Satisfacción Cliente Q4" class="w-full bg-dracula-bg border border-dracula-current focus:border-dracula-cyan rounded-xl px-3 py-2.5 text-sm outline-none" />
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs font-semibold text-dracula-fg/80 mb-1">Cliente / Proyecto</label>
+            <label for="vault-client" class="block text-xs font-semibold text-dracula-fg/80 mb-1">Cliente / Proyecto</label>
             <input id="vault-client" type="text" placeholder="Ej. Acme Corp" class="w-full bg-dracula-bg border border-dracula-current focus:border-dracula-cyan rounded-xl px-3 py-2 text-xs outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-dracula-fg/80 mb-1">Categoría</label>
+            <label for="vault-category" class="block text-xs font-semibold text-dracula-fg/80 mb-1">Categoría</label>
             <select id="vault-category" class="w-full bg-dracula-bg border border-dracula-current focus:border-dracula-cyan rounded-xl px-3 py-2 text-xs outline-none">
               <option value="Clientes">Clientes</option>
               <option value="Encuestas">Encuestas</option>
@@ -455,12 +526,12 @@
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-dracula-green mb-1">URL Pública (Para responder / QR) *</label>
+          <label for="vault-public-url" class="block text-xs font-semibold text-dracula-green mb-1">URL Pública (Para responder / QR) *</label>
           <input id="vault-public-url" required type="url" placeholder="https://forms.gle/... o https://docs.google.com/forms/d/e/.../viewform" class="w-full bg-dracula-bg border border-dracula-current focus:border-dracula-green rounded-xl px-3 py-2 text-xs outline-none" />
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-dracula-purple mb-1">URL de Edición (Opcional)</label>
+          <label for="vault-edit-url" class="block text-xs font-semibold text-dracula-purple mb-1">URL de Edición (Opcional)</label>
           <input id="vault-edit-url" type="url" placeholder="https://docs.google.com/forms/d/.../edit" class="w-full bg-dracula-bg border border-dracula-current focus:border-dracula-purple rounded-xl px-3 py-2 text-xs outline-none" />
         </div>
 
@@ -475,11 +546,11 @@
   <!-- =========================================================
        MODAL 2: GENERADOR Y DESCARGA DE CÓDIGO QR
   ========================================================== -->
-  <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title" onclick="if (event.target === this) closeQrModal()" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-dracula-surface border border-dracula-current w-full max-w-sm rounded-2xl p-5 text-center space-y-4 fade-in">
       <div class="flex items-center justify-between">
         <span class="text-xs font-bold uppercase tracking-wider text-dracula-cyan">Código QR Instantáneo</span>
-        <button onclick="closeQrModal()" class="p-1.5 rounded-lg bg-dracula-bg text-dracula-comment hover:text-dracula-fg">
+        <button type="button" onclick="closeQrModal()" aria-label="Cerrar modal QR" class="p-1.5 rounded-lg bg-dracula-bg text-dracula-comment hover:text-dracula-fg">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
@@ -494,10 +565,10 @@
       </div>
 
       <div class="grid grid-cols-2 gap-2.5 pt-1">
-        <button onclick="copyQrUrl()" class="py-2.5 px-3 rounded-xl bg-dracula-bg border border-dracula-current hover:bg-dracula-current/50 text-xs font-semibold flex items-center justify-center gap-1.5">
+        <button type="button" onclick="copyQrUrl()" class="py-2.5 px-3 rounded-xl bg-dracula-bg border border-dracula-current hover:bg-dracula-current/50 text-xs font-semibold flex items-center justify-center gap-1.5">
           <i data-lucide="copy" class="w-3.5 h-3.5 text-dracula-purple"></i> Copiar URL
         </button>
-        <button onclick="downloadQrPng()" class="py-2.5 px-3 rounded-xl bg-dracula-green text-dracula-bg text-xs font-bold flex items-center justify-center gap-1.5 hover:opacity-90">
+        <button type="button" onclick="downloadQrPng()" class="py-2.5 px-3 rounded-xl bg-dracula-green text-dracula-bg text-xs font-bold flex items-center justify-center gap-1.5 hover:opacity-90">
           <i data-lucide="download" class="w-3.5 h-3.5"></i> Descargar PNG
         </button>
       </div>
@@ -507,21 +578,21 @@
   <!-- =========================================================
        MODAL 3: GUÍA RÁPIDA E INTEGRACIÓN GOOGLE SHEETS
   ========================================================== -->
-  <div id="help-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-modal-title" onclick="if (event.target === this) closeHelpModal()" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-dracula-surface border border-dracula-current w-full max-w-md rounded-2xl p-5 space-y-4 fade-in">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-dracula-fg flex items-center gap-2">
+        <h3 id="help-modal-title" class="text-base font-bold text-dracula-fg flex items-center gap-2">
           <i data-lucide="sparkles" class="w-4 h-4 text-dracula-purple"></i>
           ¿Cómo sacar el máximo provecho?
         </h3>
-        <button onclick="closeHelpModal()" class="p-1.5 rounded-lg bg-dracula-bg text-dracula-comment hover:text-dracula-fg">
+        <button type="button" onclick="closeHelpModal()" aria-label="Cerrar guía" class="p-1.5 rounded-lg bg-dracula-bg text-dracula-comment hover:text-dracula-fg">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
       <div class="space-y-2.5 text-xs text-dracula-fg/90 leading-relaxed">
         <div class="p-3 rounded-xl bg-dracula-bg border border-dracula-current/70">
           <p class="font-bold text-dracula-purple mb-1">1. Instala como App en tu celular</p>
-          <p class="text-dracula-fg/75">Abre el menú de tu navegador (Chrome o Safari) y pulsa <b>"Agregar a la pantalla principal"</b> para usar FormFlow Studio en pantalla completa.</p>
+          <p class="text-dracula-fg/75">Abre el menú de tu navegador (Chrome o Safari) y pulsa <b>"Agregar a la pantalla principal"</b> para usar FormFlow Studio en pantalla completa e incluso sin conexión después de la primera visita.</p>
         </div>
         <div class="p-3 rounded-xl bg-dracula-bg border border-dracula-current/70">
           <p class="font-bold text-dracula-cyan mb-1">2. Bóveda de Google Forms + QR</p>
@@ -532,16 +603,41 @@
           <p class="text-dracula-fg/75">En la pestaña <b>Respuestas</b> puedes pegar la URL de un <i>Google Apps Script</i> (Web App) o Webhook de Make/Zapier para recibir cada envío automáticamente en tu hoja de cálculo.</p>
         </div>
       </div>
-      <button onclick="closeHelpModal()" class="w-full py-2.5 rounded-xl bg-dracula-purple text-dracula-bg font-bold text-xs">
+      <button type="button" onclick="closeHelpModal()" class="w-full py-2.5 rounded-xl bg-dracula-purple text-dracula-bg font-bold text-xs">
         Entendido
       </button>
     </div>
   </div>
 
   <!-- =========================================================
+       MODAL 4: CONFIRMACIÓN DE ACCIÓN DESTRUCTIVA / IMPORTACIÓN
+  ========================================================== -->
+  <div id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" onclick="if (event.target === this) closeConfirmModal()" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-dracula-surface border border-dracula-current w-full max-w-sm rounded-2xl p-5 space-y-4 fade-in">
+      <div class="flex items-start gap-3">
+        <div id="confirm-modal-icon" class="w-10 h-10 rounded-xl bg-dracula-red/20 text-dracula-red flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div class="space-y-1">
+          <h3 id="confirm-modal-title" class="text-base font-bold text-dracula-fg">Confirmar acción</h3>
+          <p id="confirm-modal-message" class="text-xs text-dracula-fg/80 leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-dracula-bg border border-dracula-current text-xs font-semibold hover:bg-dracula-current/50 transition">
+          Cancelar
+        </button>
+        <button id="confirm-modal-action-btn" type="button" onclick="executeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-dracula-red text-dracula-bg text-xs font-bold hover:opacity-90 transition">
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
        NOTIFICACIÓN TOAST FLOTANTE
   ========================================================== -->
-  <div id="toast-container" class="fixed top-16 right-4 left-4 sm:left-auto sm:w-80 z-50 pointer-events-none space-y-2"></div>
+  <div id="toast-container" aria-live="polite" class="fixed top-16 right-4 left-4 sm:left-auto sm:w-80 z-50 pointer-events-none space-y-2"></div>
 
   <!-- =========================================================
        LÓGICA DE LA APLICACIÓN (JavaScript Vanilla Modular)
@@ -721,22 +817,98 @@
       currentTab: 'dashboard',
       libraryMode: 'native', // 'native' | 'vault'
       vaultFilter: 'ALL',
-      currentQrUrl: ''
+      vaultSearch: '',
+      responsesMode: 'summary', // 'summary' | 'individual'
+      currentQrUrl: '',
+      pendingConfirmAction: null
     };
 
     // ---------------------------------------------------------
-    // 2. INICIALIZACIÓN Y PERSISTENCIA
+    // 2. HELPERS SEGUROS E INICIALIZACIÓN
     // ---------------------------------------------------------
+    function safeCreateIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function generateId(prefix) {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+        return `${prefix}-${window.crypto.randomUUID().slice(0, 8)}`;
+      }
+      return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function sanitizeHttpUrl(raw) {
+      if (!raw || typeof raw !== 'string') return '';
+      const trimmed = raw.trim();
+      if (!trimmed) return '';
+      try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+          return parsed.href;
+        }
+      } catch (e) {
+        return '';
+      }
+      return '';
+    }
+
+    function safeStorageGet(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (err) {
+        console.warn(`Error leyendo ${key} de localStorage:`, err);
+        return fallback;
+      }
+    }
+
+    function safeStorageSet(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+        return true;
+      } catch (err) {
+        console.error(`Error guardando ${key} en localStorage:`, err);
+        showToast('No se pudo guardar en el navegador (almacenamiento lleno o bloqueado)', 'error');
+        return false;
+      }
+    }
+
+    function cloneDefaults(data) {
+      return JSON.parse(JSON.stringify(data));
+    }
+
     function initApp() {
-      const savedForms = localStorage.getItem(STORAGE_KEYS.FORMS);
-      const savedVault = localStorage.getItem(STORAGE_KEYS.VAULT);
-      const savedActiveId = localStorage.getItem(STORAGE_KEYS.ACTIVE_ID);
+      const savedForms = safeStorageGet(STORAGE_KEYS.FORMS, null);
+      const savedVault = safeStorageGet(STORAGE_KEYS.VAULT, null);
+      let savedActiveId = null;
+      try {
+        savedActiveId = localStorage.getItem(STORAGE_KEYS.ACTIVE_ID);
+      } catch (e) {
+        savedActiveId = null;
+      }
 
-      state.forms = savedForms ? JSON.parse(savedForms) : DEFAULT_FORMS;
-      state.vault = savedVault ? JSON.parse(savedVault) : DEFAULT_VAULT;
+      if (Array.isArray(savedForms)) {
+        state.forms = savedForms;
+      } else {
+        state.forms = cloneDefaults(DEFAULT_FORMS);
+        if (localStorage.getItem(STORAGE_KEYS.FORMS)) {
+          showToast('Se restauraron formularios por datos corruptos en caché', 'warning');
+        }
+        saveForms();
+      }
 
-      if (!savedForms) saveForms();
-      if (!savedVault) saveVault();
+      if (Array.isArray(savedVault)) {
+        state.vault = savedVault;
+      } else {
+        state.vault = cloneDefaults(DEFAULT_VAULT);
+        if (localStorage.getItem(STORAGE_KEYS.VAULT)) {
+          showToast('Se restauró la bóveda por datos corruptos en caché', 'warning');
+        }
+        saveVault();
+      }
 
       if (savedActiveId && state.forms.some(f => f.id === savedActiveId)) {
         state.activeFormId = savedActiveId;
@@ -746,16 +918,27 @@
 
       updateHeaderContext();
       renderDashboard();
-      lucide.createIcons();
+      safeCreateIcons();
+
+      // Registrar Service Worker para soporte offline en GitHub Pages / HTTP(S)
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
     }
 
     function saveForms() {
-      localStorage.setItem(STORAGE_KEYS.FORMS, JSON.stringify(state.forms));
+      safeStorageSet(STORAGE_KEYS.FORMS, state.forms);
       updateHeaderContext();
     }
 
     function saveVault() {
-      localStorage.setItem(STORAGE_KEYS.VAULT, JSON.stringify(state.vault));
+      safeStorageSet(STORAGE_KEYS.VAULT, state.vault);
+    }
+
+    function touchForm(form) {
+      if (form) {
+        form.updatedAt = new Date().toISOString();
+      }
     }
 
     function getActiveForm() {
@@ -764,7 +947,9 @@
 
     function setActiveForm(formId) {
       state.activeFormId = formId;
-      localStorage.setItem(STORAGE_KEYS.ACTIVE_ID, formId);
+      try {
+        localStorage.setItem(STORAGE_KEYS.ACTIVE_ID, formId);
+      } catch (e) {}
       updateHeaderContext();
     }
 
@@ -777,6 +962,7 @@
 
       if (active) {
         pill.classList.remove('hidden');
+        pill.classList.add('flex');
         dot.style.backgroundColor = active.accentColor || '#bd93f9';
         name.textContent = active.title || 'Sin título';
         if (active.responses && active.responses.length > 0) {
@@ -786,6 +972,8 @@
         }
       } else {
         pill.classList.add('hidden');
+        pill.classList.remove('flex');
+        navDot.classList.add('hidden');
       }
     }
 
@@ -800,16 +988,13 @@
 
       state.currentTab = tabName;
 
-      // Ocultar todas las vistas
       ['dashboard', 'builder', 'preview', 'responses'].forEach(v => {
         document.getElementById(`view-${v}`).classList.add('hidden');
       });
 
-      // Mostrar vista elegida
       const targetView = document.getElementById(`view-${tabName}`);
       targetView.classList.remove('hidden');
 
-      // Actualizar botones de barra inferior
       document.querySelectorAll('.nav-tab-btn').forEach(btn => {
         const isCurrent = btn.dataset.nav === tabName;
         if (isCurrent) {
@@ -819,14 +1004,13 @@
         }
       });
 
-      // Renderizar contenido específico
       if (tabName === 'dashboard') renderDashboard();
       if (tabName === 'builder') renderBuilder();
       if (tabName === 'preview') renderPreview();
       if (tabName === 'responses') renderResponses();
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function switchLibraryMode(mode) {
@@ -847,7 +1031,7 @@
         panelVault.classList.remove('hidden');
         panelNative.classList.add('hidden');
       }
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     // ---------------------------------------------------------
@@ -863,7 +1047,7 @@
         nativeContainer.innerHTML = `
           <div class="col-span-full bg-dracula-surface/60 border border-dashed border-dracula-current rounded-2xl p-8 text-center space-y-3">
             <p class="text-sm text-dracula-comment">Aún no tienes formularios creados.</p>
-            <button onclick="createNewNativeForm()" class="px-4 py-2 rounded-xl bg-dracula-purple text-dracula-bg text-xs font-bold">Crear mi primer formulario</button>
+            <button type="button" onclick="createNewNativeForm()" class="px-4 py-2 rounded-xl bg-dracula-purple text-dracula-bg text-xs font-bold">Crear mi primer formulario</button>
           </div>
         `;
       } else {
@@ -871,11 +1055,12 @@
           const isSelected = form.id === state.activeFormId;
           const respCount = form.responses ? form.responses.length : 0;
           const qCount = form.questions ? form.questions.length : 0;
+          const safeFormId = escapeAttr(form.id);
 
           return `
             <div class="bg-dracula-surface rounded-2xl border ${isSelected ? 'border-dracula-purple ring-1 ring-dracula-purple/40' : 'border-dracula-current/70'} overflow-hidden flex flex-col justify-between transition hover:border-dracula-purple/70">
               <div>
-                <div class="h-1.5 w-full" style="background-color: ${form.accentColor || '#bd93f9'}"></div>
+                <div class="h-1.5 w-full" style="background-color: ${escapeAttr(form.accentColor || '#bd93f9')}"></div>
                 <div class="p-4 space-y-2">
                   <div class="flex items-start justify-between gap-2">
                     <h3 class="font-bold text-sm sm:text-base text-dracula-fg line-clamp-1">${escapeHtml(form.title || 'Formulario sin título')}</h3>
@@ -883,30 +1068,30 @@
                   </div>
                   <p class="text-xs text-dracula-comment line-clamp-2 min-h-[32px]">${escapeHtml(form.description || 'Sin descripción')}</p>
                   <div class="flex items-center gap-3 pt-1 text-[11px] text-dracula-fg/70">
-                    <span class="flex items-center gap-1"><i data-lucide="help-circle" class="w-3.5 h-3.5 text-dracula-cyan"></i> ${qCount} preguntas</span>
-                    <span class="flex items-center gap-1"><i data-lucide="inbox" class="w-3.5 h-3.5 text-dracula-green"></i> ${respCount} respuestas</span>
+                    <span class="flex items-center gap-1"><i data-lucide="help-circle" class="w-3.5 h-3.5 text-dracula-cyan"></i> ${qCount} ${qCount === 1 ? 'pregunta' : 'preguntas'}</span>
+                    <span class="flex items-center gap-1"><i data-lucide="inbox" class="w-3.5 h-3.5 text-dracula-green"></i> ${respCount} ${respCount === 1 ? 'respuesta' : 'respuestas'}</span>
                   </div>
                 </div>
               </div>
 
               <div class="px-4 py-3 bg-dracula-bg/50 border-t border-dracula-current/50 flex items-center justify-between gap-1.5">
                 <div class="flex items-center gap-1.5">
-                  <button onclick="openFormInTab('${form.id}', 'builder')" class="px-2.5 py-1.5 rounded-lg bg-dracula-surface hover:bg-dracula-current text-xs font-semibold flex items-center gap-1 transition">
+                  <button type="button" onclick="openFormInTab('${safeFormId}', 'builder')" class="px-2.5 py-1.5 rounded-lg bg-dracula-surface hover:bg-dracula-current text-xs font-semibold flex items-center gap-1 transition">
                     <i data-lucide="edit-2" class="w-3.5 h-3.5 text-dracula-purple"></i> Editar
                   </button>
-                  <button onclick="openFormInTab('${form.id}', 'preview')" class="px-2.5 py-1.5 rounded-lg bg-dracula-surface hover:bg-dracula-current text-xs font-semibold flex items-center gap-1 transition">
+                  <button type="button" onclick="openFormInTab('${safeFormId}', 'preview')" class="px-2.5 py-1.5 rounded-lg bg-dracula-surface hover:bg-dracula-current text-xs font-semibold flex items-center gap-1 transition">
                     <i data-lucide="play" class="w-3.5 h-3.5 text-dracula-green"></i> Responder
                   </button>
-                  <button onclick="openFormInTab('${form.id}', 'responses')" class="px-2.5 py-1.5 rounded-lg bg-dracula-surface hover:bg-dracula-current text-xs font-semibold flex items-center gap-1 transition">
+                  <button type="button" onclick="openFormInTab('${safeFormId}', 'responses')" class="px-2.5 py-1.5 rounded-lg bg-dracula-surface hover:bg-dracula-current text-xs font-semibold flex items-center gap-1 transition">
                     <i data-lucide="bar-chart-2" class="w-3.5 h-3.5 text-dracula-cyan"></i> Datos
                   </button>
                 </div>
 
                 <div class="flex items-center gap-1">
-                  <button onclick="duplicateNativeForm('${form.id}')" title="Duplicar" class="p-1.5 rounded-lg hover:bg-dracula-current text-dracula-comment hover:text-dracula-fg transition">
+                  <button type="button" onclick="duplicateNativeForm('${safeFormId}')" title="Duplicar" aria-label="Duplicar formulario" class="p-1.5 rounded-lg hover:bg-dracula-current text-dracula-comment hover:text-dracula-fg transition">
                     <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                   </button>
-                  <button onclick="deleteNativeForm('${form.id}')" title="Eliminar" class="p-1.5 rounded-lg hover:bg-dracula-red/20 text-dracula-comment hover:text-dracula-red transition">
+                  <button type="button" onclick="deleteNativeForm('${safeFormId}')" title="Eliminar" aria-label="Eliminar formulario" class="p-1.5 rounded-lg hover:bg-dracula-red/20 text-dracula-comment hover:text-dracula-red transition">
                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                   </button>
                 </div>
@@ -918,63 +1103,80 @@
 
       // 4B. Bóveda de Google Forms
       const vaultContainer = document.getElementById('vault-links-list');
-      const filteredVault = state.vaultFilter === 'ALL'
-        ? state.vault
-        : state.vault.filter(item => item.category === state.vaultFilter);
+      const query = state.vaultSearch.trim().toLowerCase();
+      const filteredVault = state.vault.filter(item => {
+        const matchesCat = state.vaultFilter === 'ALL' || item.category === state.vaultFilter;
+        if (!matchesCat) return false;
+        if (!query) return true;
+        return (
+          (item.title || '').toLowerCase().includes(query) ||
+          (item.client || '').toLowerCase().includes(query) ||
+          (item.publicUrl || '').toLowerCase().includes(query)
+        );
+      });
 
       if (filteredVault.length === 0) {
         vaultContainer.innerHTML = `
           <div class="col-span-full bg-dracula-surface/60 border border-dashed border-dracula-current rounded-2xl p-8 text-center space-y-2">
-            <p class="text-sm text-dracula-comment">No hay enlaces de Google Forms en esta categoría.</p>
-            <button onclick="openVaultModal()" class="px-4 py-2 rounded-xl bg-dracula-cyan text-dracula-bg text-xs font-bold">Agregar enlace de Google Forms</button>
+            <p class="text-sm text-dracula-comment">${query ? 'No se encontraron enlaces que coincidan con tu búsqueda.' : 'No hay enlaces de Google Forms en esta categoría.'}</p>
+            <button type="button" onclick="openVaultModal()" class="px-4 py-2 rounded-xl bg-dracula-cyan text-dracula-bg text-xs font-bold">Agregar enlace de Google Forms</button>
           </div>
         `;
       } else {
-        vaultContainer.innerHTML = filteredVault.map(item => `
-          <div class="bg-dracula-surface rounded-2xl border border-dracula-current/70 p-4 flex flex-col justify-between gap-3 hover:border-dracula-cyan/60 transition">
-            <div class="space-y-2">
-              <div class="flex items-start justify-between gap-2">
-                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-dracula-cyan/15 text-dracula-cyan">
-                  ${escapeHtml(item.category || 'General')}
-                </span>
-                <div class="flex items-center gap-1">
-                  <button onclick="openVaultModal('${item.id}')" title="Editar enlace" class="p-1.5 rounded-lg hover:bg-dracula-current text-dracula-comment hover:text-dracula-fg">
-                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                  </button>
-                  <button onclick="deleteVaultLink('${item.id}')" title="Eliminar" class="p-1.5 rounded-lg hover:bg-dracula-red/20 text-dracula-comment hover:text-dracula-red">
-                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                  </button>
+        vaultContainer.innerHTML = filteredVault.map(item => {
+          const safeItemId = escapeAttr(item.id);
+          const safePublicUrl = sanitizeHttpUrl(item.publicUrl);
+          const safeEditUrl = sanitizeHttpUrl(item.editUrl);
+
+          return `
+            <div class="bg-dracula-surface rounded-2xl border border-dracula-current/70 p-4 flex flex-col justify-between gap-3 hover:border-dracula-cyan/60 transition">
+              <div class="space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-dracula-cyan/15 text-dracula-cyan">
+                    ${escapeHtml(item.category || 'General')}
+                  </span>
+                  <div class="flex items-center gap-1">
+                    <button type="button" onclick="openVaultModal('${safeItemId}')" title="Editar enlace" aria-label="Editar enlace" class="p-1.5 rounded-lg hover:bg-dracula-current text-dracula-comment hover:text-dracula-fg">
+                      <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <button type="button" onclick="deleteVaultLink('${safeItemId}')" title="Eliminar" aria-label="Eliminar enlace" class="p-1.5 rounded-lg hover:bg-dracula-red/20 text-dracula-comment hover:text-dracula-red">
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
                 </div>
+
+                <div>
+                  <h3 class="font-bold text-sm sm:text-base text-dracula-fg">${escapeHtml(item.title)}</h3>
+                  ${item.client ? `<p class="text-xs text-dracula-purple font-medium mt-0.5 flex items-center gap-1"><i data-lucide="briefcase" class="w-3 h-3"></i> ${escapeHtml(item.client)}</p>` : ''}
+                </div>
+
+                <p class="text-[11px] text-dracula-comment truncate bg-dracula-bg px-2.5 py-1.5 rounded-lg border border-dracula-current/50">
+                  ${escapeHtml(item.publicUrl || 'URL inválida')}
+                </p>
               </div>
 
-              <div>
-                <h3 class="font-bold text-sm sm:text-base text-dracula-fg">${escapeHtml(item.title)}</h3>
-                ${item.client ? `<p class="text-xs text-dracula-purple font-medium mt-0.5 flex items-center gap-1"><i data-lucide="briefcase" class="w-3 h-3"></i> ${escapeHtml(item.client)}</p>` : ''}
+              <div class="grid grid-cols-3 gap-1.5 pt-1">
+                <button type="button" onclick="copyVaultUrlById('${safeItemId}')" class="py-2 px-2 rounded-xl bg-dracula-bg hover:bg-dracula-current border border-dracula-current text-xs font-semibold flex items-center justify-center gap-1 transition">
+                  <i data-lucide="copy" class="w-3.5 h-3.5 text-dracula-cyan"></i> Copiar
+                </button>
+                <button type="button" onclick="openVaultQrById('${safeItemId}')" class="py-2 px-2 rounded-xl bg-dracula-purple/20 hover:bg-dracula-purple/30 border border-dracula-purple/40 text-dracula-purple text-xs font-bold flex items-center justify-center gap-1 transition">
+                  <i data-lucide="qr-code" class="w-3.5 h-3.5"></i> QR PNG
+                </button>
+                ${safePublicUrl
+                  ? `<a href="${escapeAttr(safePublicUrl)}" target="_blank" rel="noopener noreferrer" class="py-2 px-2 rounded-xl bg-dracula-green text-dracula-bg text-xs font-bold flex items-center justify-center gap-1 hover:opacity-90 transition">
+                      <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Abrir
+                    </a>`
+                  : `<span class="py-2 px-2 rounded-xl bg-dracula-current/40 text-dracula-comment text-xs font-semibold flex items-center justify-center gap-1 cursor-not-allowed">URL inválida</span>`
+                }
               </div>
-
-              <p class="text-[11px] text-dracula-comment truncate bg-dracula-bg px-2.5 py-1.5 rounded-lg border border-dracula-current/50">
-                ${escapeHtml(item.publicUrl)}
-              </p>
+              ${safeEditUrl ? `
+                <a href="${escapeAttr(safeEditUrl)}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-center text-dracula-comment hover:text-dracula-purple flex items-center justify-center gap-1 pt-0.5">
+                  <i data-lucide="settings-2" class="w-3 h-3"></i> Abrir editor en Google Forms
+                </a>
+              ` : ''}
             </div>
-
-            <div class="grid grid-cols-3 gap-1.5 pt-1">
-              <button onclick="copyTextToClipboard('${escapeAttr(item.publicUrl)}', 'Enlace público copiado')" class="py-2 px-2 rounded-xl bg-dracula-bg hover:bg-dracula-current border border-dracula-current text-xs font-semibold flex items-center justify-center gap-1 transition">
-                <i data-lucide="copy" class="w-3.5 h-3.5 text-dracula-cyan"></i> Copiar
-              </button>
-              <button onclick="openQrModal('${escapeAttr(item.title)}', '${escapeAttr(item.publicUrl)}')" class="py-2 px-2 rounded-xl bg-dracula-purple/20 hover:bg-dracula-purple/30 border border-dracula-purple/40 text-dracula-purple text-xs font-bold flex items-center justify-center gap-1 transition">
-                <i data-lucide="qr-code" class="w-3.5 h-3.5"></i> QR PNG
-              </button>
-              <a href="${escapeAttr(item.publicUrl)}" target="_blank" rel="noopener noreferrer" class="py-2 px-2 rounded-xl bg-dracula-green text-dracula-bg text-xs font-bold flex items-center justify-center gap-1 hover:opacity-90 transition">
-                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Abrir
-              </a>
-            </div>
-            ${item.editUrl ? `
-              <a href="${escapeAttr(item.editUrl)}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-center text-dracula-comment hover:text-dracula-purple flex items-center justify-center gap-1 pt-0.5">
-                <i data-lucide="settings-2" class="w-3 h-3"></i> Abrir editor en Google Forms
-              </a>
-            ` : ''}
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
     }
 
@@ -985,7 +1187,7 @@
 
     function createNewNativeForm() {
       const newForm = {
-        id: 'form-' + Date.now(),
+        id: generateId('form'),
         title: 'Nuevo Formulario sin título',
         description: '',
         accentColor: '#bd93f9',
@@ -993,7 +1195,7 @@
         updatedAt: new Date().toISOString(),
         questions: [
           {
-            id: 'q-' + Date.now(),
+            id: generateId('q'),
             type: 'short_text',
             label: 'Pregunta sin título',
             required: false,
@@ -1013,13 +1215,14 @@
       const original = state.forms.find(f => f.id === formId);
       if (!original) return;
       const copy = JSON.parse(JSON.stringify(original));
-      copy.id = 'form-' + Date.now();
-      copy.title = original.title + ' (Copia)';
+      copy.id = generateId('form');
+      copy.title = (original.title || 'Formulario') + ' (Copia)';
+      copy.updatedAt = new Date().toISOString();
       copy.responses = [];
       state.forms.unshift(copy);
       saveForms();
       renderDashboard();
-      lucide.createIcons();
+      safeCreateIcons();
       showToast('Formulario duplicado', 'success');
     }
 
@@ -1028,14 +1231,25 @@
         showToast('Debes conservar al menos un formulario', 'warning');
         return;
       }
-      state.forms = state.forms.filter(f => f.id !== formId);
-      if (state.activeFormId === formId) {
-        setActiveForm(state.forms[0].id);
-      }
-      saveForms();
-      renderDashboard();
-      lucide.createIcons();
-      showToast('Formulario eliminado', 'info');
+      const target = state.forms.find(f => f.id === formId);
+      if (!target) return;
+
+      openConfirmModal({
+        title: 'Eliminar formulario',
+        message: `Se eliminará "${target.title || 'Sin título'}" junto con sus ${(target.responses || []).length} respuestas locales. Esta acción no se puede deshacer.`,
+        confirmText: 'Sí, eliminar',
+        danger: true,
+        onConfirm: () => {
+          state.forms = state.forms.filter(f => f.id !== formId);
+          if (state.activeFormId === formId) {
+            setActiveForm(state.forms[0].id);
+          }
+          saveForms();
+          renderDashboard();
+          safeCreateIcons();
+          showToast('Formulario eliminado', 'info');
+        }
+      });
     }
 
     // ---------------------------------------------------------
@@ -1051,7 +1265,31 @@
         }
       });
       renderDashboard();
-      lucide.createIcons();
+      safeCreateIcons();
+    }
+
+    function setVaultSearch(query) {
+      state.vaultSearch = query;
+      renderDashboard();
+      safeCreateIcons();
+    }
+
+    function copyVaultUrlById(id) {
+      const item = state.vault.find(v => v.id === id);
+      if (!item || !item.publicUrl) {
+        showToast('No se encontró el enlace', 'error');
+        return;
+      }
+      copyTextToClipboard(item.publicUrl, 'Enlace público copiado');
+    }
+
+    function openVaultQrById(id) {
+      const item = state.vault.find(v => v.id === id);
+      if (!item || !sanitizeHttpUrl(item.publicUrl)) {
+        showToast('La URL del enlace no es válida para generar QR', 'error');
+        return;
+      }
+      openQrModal(item.title, item.publicUrl);
     }
 
     function openVaultModal(editId = null) {
@@ -1078,7 +1316,7 @@
       }
 
       modal.classList.remove('hidden');
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function closeVaultModal() {
@@ -1088,14 +1326,33 @@
     function saveVaultLink(e) {
       e.preventDefault();
       const editId = document.getElementById('vault-edit-id').value;
+      const publicUrlRaw = document.getElementById('vault-public-url').value.trim();
+      const editUrlRaw = document.getElementById('vault-edit-url').value.trim();
+
+      const publicUrl = sanitizeHttpUrl(publicUrlRaw);
+      if (!publicUrl) {
+        showToast('La URL pública debe comenzar con https:// o http://', 'error');
+        return;
+      }
+
+      let editUrl = '';
+      if (editUrlRaw) {
+        editUrl = sanitizeHttpUrl(editUrlRaw);
+        if (!editUrl) {
+          showToast('La URL de edición debe comenzar con https:// o http://', 'error');
+          return;
+        }
+      }
+
+      const existing = editId ? state.vault.find(v => v.id === editId) : null;
       const payload = {
-        id: editId || 'vault-' + Date.now(),
+        id: editId || generateId('vault'),
         title: document.getElementById('vault-title').value.trim(),
         client: document.getElementById('vault-client').value.trim(),
         category: document.getElementById('vault-category').value,
-        publicUrl: document.getElementById('vault-public-url').value.trim(),
-        editUrl: document.getElementById('vault-edit-url').value.trim(),
-        createdAt: new Date().toISOString()
+        publicUrl,
+        editUrl,
+        createdAt: existing ? existing.createdAt : new Date().toISOString()
       };
 
       if (editId) {
@@ -1110,19 +1367,34 @@
       saveVault();
       closeVaultModal();
       renderDashboard();
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function deleteVaultLink(id) {
-      state.vault = state.vault.filter(v => v.id !== id);
-      saveVault();
-      renderDashboard();
-      lucide.createIcons();
-      showToast('Enlace eliminado de la Bóveda', 'info');
+      const target = state.vault.find(v => v.id === id);
+      if (!target) return;
+
+      openConfirmModal({
+        title: 'Eliminar enlace de Bóveda',
+        message: `¿Seguro que deseas quitar "${target.title}" de tu Bóveda?`,
+        confirmText: 'Eliminar',
+        danger: true,
+        onConfirm: () => {
+          state.vault = state.vault.filter(v => v.id !== id);
+          saveVault();
+          renderDashboard();
+          safeCreateIcons();
+          showToast('Enlace eliminado de la Bóveda', 'info');
+        }
+      });
     }
 
     // Generación y Descarga de QR
     function openQrModal(title, url) {
+      if (typeof window.QRCode === 'undefined') {
+        showToast('El generador QR aún no está disponible sin conexión', 'error');
+        return;
+      }
       state.currentQrUrl = url;
       document.getElementById('qr-modal-title').textContent = title;
       document.getElementById('qr-modal-url').textContent = url;
@@ -1140,7 +1412,7 @@
       });
 
       document.getElementById('qr-modal').classList.remove('hidden');
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function closeQrModal() {
@@ -1189,7 +1461,6 @@
       document.getElementById('builder-title').value = form.title;
       document.getElementById('builder-desc').value = form.description;
 
-      // Resaltar color activo
       document.querySelectorAll('[data-color]').forEach(btn => {
         if (btn.dataset.color === form.accentColor) {
           btn.classList.add('ring-white', 'scale-110');
@@ -1202,6 +1473,7 @@
       container.innerHTML = form.questions.map((q, idx) => {
         const hasOptions = ['radio', 'checkbox', 'dropdown'].includes(q.type);
         const isScale = q.type === 'scale';
+        const safeQId = escapeAttr(q.id);
 
         return `
           <div class="bg-dracula-surface rounded-2xl border border-dracula-current/80 p-4 space-y-3.5 shadow-sm transition hover:border-dracula-purple/50">
@@ -1213,13 +1485,15 @@
                   type="text"
                   value="${escapeAttr(q.label)}"
                   placeholder="Escribe la pregunta..."
-                  oninput="updateQuestionField('${q.id}', 'label', this.value)"
+                  aria-label="Texto de la pregunta ${idx + 1}"
+                  oninput="updateQuestionField('${safeQId}', 'label', this.value)"
                   class="w-full bg-dracula-bg/90 border border-dracula-current focus:border-dracula-purple rounded-xl px-3 py-2 text-sm font-semibold text-dracula-fg outline-none"
                 />
               </div>
 
               <select
-                onchange="changeQuestionType('${q.id}', this.value)"
+                aria-label="Tipo de pregunta ${idx + 1}"
+                onchange="changeQuestionType('${safeQId}', this.value)"
                 class="bg-dracula-bg border border-dracula-current focus:border-dracula-cyan rounded-xl px-3 py-2 text-xs font-semibold text-dracula-cyan outline-none"
               >
                 ${QUESTION_TYPES.map(t => `<option value="${t.value}" ${q.type === t.value ? 'selected' : ''}>${t.label}</option>`).join('')}
@@ -1235,17 +1509,18 @@
                     <input
                       type="text"
                       value="${escapeAttr(opt)}"
-                      oninput="updateOptionText('${q.id}', ${optIdx}, this.value)"
+                      aria-label="Opción ${optIdx + 1}"
+                      oninput="updateOptionText('${safeQId}', ${optIdx}, this.value)"
                       class="flex-1 bg-dracula-bg/60 border border-dracula-current/70 focus:border-dracula-purple rounded-lg px-2.5 py-1.5 text-xs text-dracula-fg outline-none"
                     />
                     ${q.options.length > 1 ? `
-                      <button onclick="removeOption('${q.id}', ${optIdx})" class="p-1.5 text-dracula-comment hover:text-dracula-red">
+                      <button type="button" onclick="removeOption('${safeQId}', ${optIdx})" aria-label="Eliminar opción" class="p-1.5 text-dracula-comment hover:text-dracula-red">
                         <i data-lucide="x" class="w-3.5 h-3.5"></i>
                       </button>
                     ` : ''}
                   </div>
                 `).join('')}
-                <button onclick="addOption('${q.id}')" class="text-xs font-semibold text-dracula-cyan hover:underline flex items-center gap-1 pt-1">
+                <button type="button" onclick="addOption('${safeQId}')" class="text-xs font-semibold text-dracula-cyan hover:underline flex items-center gap-1 pt-1">
                   <i data-lucide="plus" class="w-3.5 h-3.5"></i> Agregar opción
                 </button>
               </div>
@@ -1255,18 +1530,18 @@
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-dracula-bg/60 p-3 rounded-xl border border-dracula-current/50">
                 <div>
                   <label class="block text-[10px] text-dracula-comment mb-1">Rango máximo</label>
-                  <select onchange="updateQuestionField('${q.id}', 'scaleMax', Number(this.value))" class="w-full bg-dracula-surface border border-dracula-current rounded-lg px-2.5 py-1.5 text-xs">
+                  <select onchange="updateQuestionField('${safeQId}', 'scaleMax', Number(this.value))" class="w-full bg-dracula-surface border border-dracula-current rounded-lg px-2.5 py-1.5 text-xs">
                     <option value="5" ${(q.scaleMax || 5) === 5 ? 'selected' : ''}>1 a 5</option>
                     <option value="10" ${q.scaleMax === 10 ? 'selected' : ''}>1 a 10</option>
                   </select>
                 </div>
                 <div>
                   <label class="block text-[10px] text-dracula-comment mb-1">Etiqueta mínimo (1)</label>
-                  <input type="text" value="${escapeAttr(q.scaleMinLabel || '')}" placeholder="Ej. Poco" oninput="updateQuestionField('${q.id}', 'scaleMinLabel', this.value)" class="w-full bg-dracula-surface border border-dracula-current rounded-lg px-2.5 py-1.5 text-xs outline-none" />
+                  <input type="text" value="${escapeAttr(q.scaleMinLabel || '')}" placeholder="Ej. Poco" oninput="updateQuestionField('${safeQId}', 'scaleMinLabel', this.value)" class="w-full bg-dracula-surface border border-dracula-current rounded-lg px-2.5 py-1.5 text-xs outline-none" />
                 </div>
                 <div>
                   <label class="block text-[10px] text-dracula-comment mb-1">Etiqueta máximo (${q.scaleMax || 5})</label>
-                  <input type="text" value="${escapeAttr(q.scaleMaxLabel || '')}" placeholder="Ej. Mucho" oninput="updateQuestionField('${q.id}', 'scaleMaxLabel', this.value)" class="w-full bg-dracula-surface border border-dracula-current rounded-lg px-2.5 py-1.5 text-xs outline-none" />
+                  <input type="text" value="${escapeAttr(q.scaleMaxLabel || '')}" placeholder="Ej. Mucho" oninput="updateQuestionField('${safeQId}', 'scaleMaxLabel', this.value)" class="w-full bg-dracula-surface border border-dracula-current rounded-lg px-2.5 py-1.5 text-xs outline-none" />
                 </div>
               </div>
             ` : ''}
@@ -1274,16 +1549,16 @@
             <!-- Pie de tarjeta: Reordenar, Duplicar, Eliminar y Obligatoria -->
             <div class="pt-2.5 border-t border-dracula-current/50 flex items-center justify-between gap-2">
               <div class="flex items-center gap-1">
-                <button onclick="moveQuestion('${q.id}', -1)" ${idx === 0 ? 'disabled' : ''} class="p-1.5 rounded-lg bg-dracula-bg hover:bg-dracula-current disabled:opacity-30 text-dracula-fg/80" title="Subir">
+                <button type="button" onclick="moveQuestion('${safeQId}', -1)" ${idx === 0 ? 'disabled' : ''} class="p-1.5 rounded-lg bg-dracula-bg hover:bg-dracula-current disabled:opacity-30 text-dracula-fg/80" title="Subir" aria-label="Subir pregunta">
                   <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
                 </button>
-                <button onclick="moveQuestion('${q.id}', 1)" ${idx === form.questions.length - 1 ? 'disabled' : ''} class="p-1.5 rounded-lg bg-dracula-bg hover:bg-dracula-current disabled:opacity-30 text-dracula-fg/80" title="Bajar">
+                <button type="button" onclick="moveQuestion('${safeQId}', 1)" ${idx === form.questions.length - 1 ? 'disabled' : ''} class="p-1.5 rounded-lg bg-dracula-bg hover:bg-dracula-current disabled:opacity-30 text-dracula-fg/80" title="Bajar" aria-label="Bajar pregunta">
                   <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
                 </button>
-                <button onclick="duplicateQuestion('${q.id}')" class="p-1.5 rounded-lg bg-dracula-bg hover:bg-dracula-current text-dracula-fg/80" title="Duplicar pregunta">
+                <button type="button" onclick="duplicateQuestion('${safeQId}')" class="p-1.5 rounded-lg bg-dracula-bg hover:bg-dracula-current text-dracula-fg/80" title="Duplicar pregunta" aria-label="Duplicar pregunta">
                   <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                 </button>
-                <button onclick="deleteQuestion('${q.id}')" class="p-1.5 rounded-lg bg-dracula-bg hover:bg-dracula-red/20 text-dracula-red" title="Eliminar pregunta">
+                <button type="button" onclick="deleteQuestion('${safeQId}')" class="p-1.5 rounded-lg bg-dracula-bg hover:bg-dracula-red/20 text-dracula-red" title="Eliminar pregunta" aria-label="Eliminar pregunta">
                   <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                 </button>
               </div>
@@ -1293,7 +1568,7 @@
                 <input
                   type="checkbox"
                   ${q.required ? 'checked' : ''}
-                  onchange="updateQuestionField('${q.id}', 'required', this.checked)"
+                  onchange="updateQuestionField('${safeQId}', 'required', this.checked)"
                   class="w-4 h-4 accent-dracula-purple rounded cursor-pointer"
                 />
               </label>
@@ -1307,7 +1582,7 @@
       const form = getActiveForm();
       if (!form) return;
       form[field] = value;
-      form.updatedAt = new Date().toISOString();
+      touchForm(form);
       saveForms();
     }
 
@@ -1315,9 +1590,10 @@
       const form = getActiveForm();
       if (!form) return;
       form.accentColor = color;
+      touchForm(form);
       saveForms();
       renderBuilder();
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function addQuestion(type) {
@@ -1326,7 +1602,7 @@
 
       const needsOptions = ['radio', 'checkbox', 'dropdown'].includes(type);
       const newQ = {
-        id: 'q-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        id: generateId('q'),
         type,
         label: 'Nueva pregunta',
         required: false,
@@ -1337,9 +1613,10 @@
       };
 
       form.questions.push(newQ);
+      touchForm(form);
       saveForms();
       renderBuilder();
-      lucide.createIcons();
+      safeCreateIcons();
       showToast('Pregunta agregada', 'success');
     }
 
@@ -1357,9 +1634,10 @@
         q.scaleMinLabel = 'Mínimo';
         q.scaleMaxLabel = 'Máximo';
       }
+      touchForm(form);
       saveForms();
       renderBuilder();
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function updateQuestionField(qId, field, value) {
@@ -1367,6 +1645,7 @@
       const q = form?.questions.find(item => item.id === qId);
       if (!q) return;
       q[field] = value;
+      touchForm(form);
       saveForms();
     }
 
@@ -1375,9 +1654,10 @@
       const q = form?.questions.find(item => item.id === qId);
       if (!q) return;
       q.options.push(`Opción ${q.options.length + 1}`);
+      touchForm(form);
       saveForms();
       renderBuilder();
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function updateOptionText(qId, optIdx, value) {
@@ -1385,6 +1665,7 @@
       const q = form?.questions.find(item => item.id === qId);
       if (!q) return;
       q.options[optIdx] = value;
+      touchForm(form);
       saveForms();
     }
 
@@ -1393,9 +1674,10 @@
       const q = form?.questions.find(item => item.id === qId);
       if (!q || q.options.length <= 1) return;
       q.options.splice(optIdx, 1);
+      touchForm(form);
       saveForms();
       renderBuilder();
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function moveQuestion(qId, direction) {
@@ -1408,9 +1690,10 @@
       const temp = form.questions[idx];
       form.questions[idx] = form.questions[targetIdx];
       form.questions[targetIdx] = temp;
+      touchForm(form);
       saveForms();
       renderBuilder();
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function duplicateQuestion(qId) {
@@ -1420,12 +1703,13 @@
       if (idx === -1) return;
 
       const copy = JSON.parse(JSON.stringify(form.questions[idx]));
-      copy.id = 'q-' + Date.now();
+      copy.id = generateId('q');
       copy.label = copy.label + ' (copia)';
       form.questions.splice(idx + 1, 0, copy);
+      touchForm(form);
       saveForms();
       renderBuilder();
-      lucide.createIcons();
+      safeCreateIcons();
       showToast('Pregunta duplicada', 'info');
     }
 
@@ -1436,10 +1720,27 @@
         showToast('El formulario debe tener al menos una pregunta', 'warning');
         return;
       }
-      form.questions = form.questions.filter(q => q.id !== qId);
-      saveForms();
-      renderBuilder();
-      lucide.createIcons();
+
+      const performDelete = () => {
+        form.questions = form.questions.filter(q => q.id !== qId);
+        touchForm(form);
+        saveForms();
+        renderBuilder();
+        safeCreateIcons();
+        showToast('Pregunta eliminada', 'info');
+      };
+
+      if (form.responses && form.responses.length > 0) {
+        openConfirmModal({
+          title: 'Eliminar pregunta',
+          message: 'Este formulario ya tiene respuestas guardadas. Si borras la pregunta, dejará de mostrarse en gráficos y CSV.',
+          confirmText: 'Eliminar pregunta',
+          danger: true,
+          onConfirm: performDelete
+        });
+      } else {
+        performDelete();
+      }
     }
 
     // ---------------------------------------------------------
@@ -1460,18 +1761,19 @@
 
       const listEl = document.getElementById('preview-questions-list');
       listEl.innerHTML = form.questions.map(q => {
+        const safeQId = escapeAttr(q.id);
         let inputHtml = '';
 
         if (q.type === 'short_text') {
-          inputHtml = `<input type="text" name="${q.id}" placeholder="Tu respuesta" class="w-full bg-dracula-bg border border-dracula-current focus:border-dracula-purple rounded-xl px-3.5 py-2.5 text-sm outline-none transition" />`;
+          inputHtml = `<input type="text" name="${safeQId}" placeholder="Tu respuesta" class="w-full bg-dracula-bg border border-dracula-current focus:border-dracula-purple rounded-xl px-3.5 py-2.5 text-sm outline-none transition" />`;
         } else if (q.type === 'paragraph') {
-          inputHtml = `<textarea name="${q.id}" rows="3" placeholder="Escribe tu respuesta detallada..." class="w-full bg-dracula-bg border border-dracula-current focus:border-dracula-purple rounded-xl px-3.5 py-2.5 text-sm outline-none transition"></textarea>`;
+          inputHtml = `<textarea name="${safeQId}" rows="3" placeholder="Escribe tu respuesta detallada..." class="w-full bg-dracula-bg border border-dracula-current focus:border-dracula-purple rounded-xl px-3.5 py-2.5 text-sm outline-none transition"></textarea>`;
         } else if (q.type === 'radio') {
           inputHtml = `
             <div class="space-y-2">
-              ${(q.options || []).map((opt, i) => `
+              ${(q.options || []).map(opt => `
                 <label class="flex items-center gap-3 p-3 rounded-xl bg-dracula-bg/70 hover:bg-dracula-current/40 border border-dracula-current/60 cursor-pointer transition">
-                  <input type="radio" name="${q.id}" value="${escapeAttr(opt)}" class="w-4 h-4 accent-dracula-purple" />
+                  <input type="radio" name="${safeQId}" value="${escapeAttr(opt)}" class="w-4 h-4 accent-dracula-purple" />
                   <span class="text-sm">${escapeHtml(opt)}</span>
                 </label>
               `).join('')}
@@ -1480,9 +1782,9 @@
         } else if (q.type === 'checkbox') {
           inputHtml = `
             <div class="space-y-2">
-              ${(q.options || []).map((opt, i) => `
+              ${(q.options || []).map(opt => `
                 <label class="flex items-center gap-3 p-3 rounded-xl bg-dracula-bg/70 hover:bg-dracula-current/40 border border-dracula-current/60 cursor-pointer transition">
-                  <input type="checkbox" name="${q.id}" value="${escapeAttr(opt)}" class="w-4 h-4 accent-dracula-green rounded" />
+                  <input type="checkbox" name="${safeQId}" value="${escapeAttr(opt)}" class="w-4 h-4 accent-dracula-green rounded" />
                   <span class="text-sm">${escapeHtml(opt)}</span>
                 </label>
               `).join('')}
@@ -1490,7 +1792,7 @@
           `;
         } else if (q.type === 'dropdown') {
           inputHtml = `
-            <select name="${q.id}" class="w-full bg-dracula-bg border border-dracula-current focus:border-dracula-purple rounded-xl px-3.5 py-3 text-sm outline-none">
+            <select name="${safeQId}" class="w-full bg-dracula-bg border border-dracula-current focus:border-dracula-purple rounded-xl px-3.5 py-3 text-sm outline-none">
               <option value="">Selecciona una opción...</option>
               ${(q.options || []).map(opt => `<option value="${escapeAttr(opt)}">${escapeHtml(opt)}</option>`).join('')}
             </select>
@@ -1507,7 +1809,7 @@
               <div class="grid ${max === 10 ? 'grid-cols-5 sm:grid-cols-10' : 'grid-cols-5'} gap-2">
                 ${nums.map(n => `
                   <label class="cursor-pointer">
-                    <input type="radio" name="${q.id}" value="${n}" class="peer sr-only" />
+                    <input type="radio" name="${safeQId}" value="${n}" class="peer sr-only" />
                     <div class="py-2.5 rounded-xl bg-dracula-bg border border-dracula-current peer-checked:bg-dracula-purple peer-checked:text-dracula-bg peer-checked:border-dracula-purple font-bold text-center text-sm transition">
                       ${n}
                     </div>
@@ -1517,17 +1819,17 @@
             </div>
           `;
         } else if (q.type === 'date') {
-          inputHtml = `<input type="date" name="${q.id}" class="w-full sm:w-auto bg-dracula-bg border border-dracula-current focus:border-dracula-purple rounded-xl px-3.5 py-2.5 text-sm outline-none" />`;
+          inputHtml = `<input type="date" name="${safeQId}" class="w-full sm:w-auto bg-dracula-bg border border-dracula-current focus:border-dracula-purple rounded-xl px-3.5 py-2.5 text-sm outline-none" />`;
         }
 
         return `
-          <div id="preview-card-${q.id}" class="bg-dracula-surface rounded-2xl border border-dracula-current/70 p-4 sm:p-5 space-y-3 transition">
+          <div id="preview-card-${safeQId}" class="bg-dracula-surface rounded-2xl border border-dracula-current/70 p-4 sm:p-5 space-y-3 transition">
             <label class="block text-sm sm:text-base font-semibold text-dracula-fg">
               ${escapeHtml(q.label)}
               ${q.required ? '<span class="text-dracula-red ml-1">*</span>' : ''}
             </label>
             ${inputHtml}
-            <p id="error-${q.id}" class="hidden text-xs text-dracula-red font-medium flex items-center gap-1">
+            <p id="error-${safeQId}" class="hidden text-xs text-dracula-red font-medium flex items-center gap-1">
               <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> Esta pregunta es obligatoria.
             </p>
           </div>
@@ -1542,7 +1844,7 @@
 
       const formEl = document.getElementById('live-preview-form');
       const answers = {};
-      let hasErrors = false;
+      let firstErrorCard = null;
 
       form.questions.forEach(q => {
         const card = document.getElementById(`preview-card-${q.id}`);
@@ -1550,20 +1852,19 @@
         let val = null;
 
         if (q.type === 'checkbox') {
-          const checked = Array.from(formEl.querySelectorAll(`input[name="${q.id}"]:checked`)).map(el => el.value);
-          val = checked;
+          val = Array.from(formEl.querySelectorAll(`input[name="${CSS.escape(q.id)}"]:checked`)).map(el => el.value);
         } else if (q.type === 'radio' || q.type === 'scale') {
-          const selected = formEl.querySelector(`input[name="${q.id}"]:checked`);
+          const selected = formEl.querySelector(`input[name="${CSS.escape(q.id)}"]:checked`);
           val = selected ? selected.value : '';
         } else {
-          const field = formEl.querySelector(`[name="${q.id}"]`);
+          const field = formEl.querySelector(`[name="${CSS.escape(q.id)}"]`);
           val = field ? field.value.trim() : '';
         }
 
         const isEmpty = Array.isArray(val) ? val.length === 0 : !val;
 
         if (q.required && isEmpty) {
-          hasErrors = true;
+          if (!firstErrorCard) firstErrorCard = card;
           card.classList.add('border-dracula-red');
           errEl.classList.remove('hidden');
         } else {
@@ -1574,24 +1875,26 @@
         answers[q.id] = val;
       });
 
-      if (hasErrors) {
+      if (firstErrorCard) {
+        firstErrorCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
         showToast('Por favor completa las preguntas obligatorias', 'error');
         return;
       }
 
       const submission = {
-        id: 'resp-' + Date.now(),
+        id: generateId('resp'),
         submittedAt: new Date().toISOString(),
         answers
       };
 
       if (!form.responses) form.responses = [];
       form.responses.push(submission);
+      touchForm(form);
       saveForms();
 
-      // Envío opcional a Webhook externo (Google Apps Script / Make / Zapier)
       const webhookStatusEl = document.getElementById('webhook-status-msg');
-      if (form.webhookUrl) {
+      const safeWebhook = sanitizeHttpUrl(form.webhookUrl);
+      if (safeWebhook) {
         try {
           const namedPayload = {
             formId: form.id,
@@ -1603,23 +1906,23 @@
             namedPayload.data[q.label] = Array.isArray(answers[q.id]) ? answers[q.id].join(', ') : answers[q.id];
           });
 
-          await fetch(form.webhookUrl, {
+          await fetch(safeWebhook, {
             method: 'POST',
             mode: 'no-cors',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify(namedPayload)
           });
-          webhookStatusEl.textContent = 'y enviado al Webhook conectado.';
+          webhookStatusEl.textContent = ' y la petición fue enviada al Webhook conectado (modo sin verificación CORS)';
         } catch (err) {
-          webhookStatusEl.textContent = '(el Webhook externo no respondió, pero quedó guardado localmente).';
+          webhookStatusEl.textContent = ' (el Webhook externo no respondió, pero quedaron guardados localmente)';
         }
       } else {
-        webhookStatusEl.textContent = '.';
+        webhookStatusEl.textContent = '';
       }
 
       formEl.classList.add('hidden');
       document.getElementById('preview-success-card').classList.remove('hidden');
-      lucide.createIcons();
+      safeCreateIcons();
       showToast('¡Respuesta guardada correctamente!', 'success');
     }
 
@@ -1627,41 +1930,51 @@
       const formEl = document.getElementById('live-preview-form');
       formEl.reset();
       renderPreview();
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     // ---------------------------------------------------------
     // 8. PANEL DE RESPUESTAS, ANALÍTICA, WEBHOOK Y CSV
     // ---------------------------------------------------------
+    function switchResponsesMode(mode) {
+      state.responsesMode = mode;
+      renderResponses();
+      safeCreateIcons();
+    }
+
     function renderResponses() {
       const form = getActiveForm();
       if (!form) return;
 
       const responses = form.responses || [];
       document.getElementById('responses-total-badge').textContent = responses.length;
-      document.getElementById('responses-form-label').textContent = form.title;
+      document.getElementById('responses-form-label').textContent = form.title || 'Formulario actual';
 
       const webhookInput = document.getElementById('webhook-url-input');
       const webhookBadge = document.getElementById('webhook-badge');
       webhookInput.value = form.webhookUrl || '';
 
-      if (form.webhookUrl) {
+      if (sanitizeHttpUrl(form.webhookUrl)) {
         webhookBadge.textContent = 'Conectado';
-        webhookBadge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-dracula-green/20 text-dracula-green font-bold';
+        webhookBadge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-dracula-green/20 text-dracula-green font-bold shrink-0';
       } else {
         webhookBadge.textContent = 'Inactivo';
-        webhookBadge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-dracula-current text-dracula-fg/70 font-semibold';
+        webhookBadge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-dracula-current text-dracula-fg/70 font-semibold shrink-0';
       }
 
+      const modeTabs = document.getElementById('responses-mode-tabs');
+      const tabSummary = document.getElementById('resp-tab-summary');
+      const tabIndividual = document.getElementById('resp-tab-individual');
       const container = document.getElementById('responses-analytics-container');
 
       if (responses.length === 0) {
+        modeTabs.classList.add('hidden');
         container.innerHTML = `
           <div class="bg-dracula-surface/70 border border-dashed border-dracula-current rounded-2xl p-8 text-center space-y-3">
             <i data-lucide="inbox" class="w-10 h-10 text-dracula-comment mx-auto"></i>
             <p class="text-sm font-semibold text-dracula-fg">Aún no hay respuestas para este formulario</p>
             <p class="text-xs text-dracula-comment">Ve a la pestaña "Responder" para simular o capturar el primer envío.</p>
-            <button onclick="switchMainTab('preview')" class="px-4 py-2 rounded-xl bg-dracula-purple text-dracula-bg text-xs font-bold">
+            <button type="button" onclick="switchMainTab('preview')" class="px-4 py-2 rounded-xl bg-dracula-purple text-dracula-bg text-xs font-bold">
               Ir a Responder
             </button>
           </div>
@@ -1669,11 +1982,23 @@
         return;
       }
 
+      modeTabs.classList.remove('hidden');
+      if (state.responsesMode === 'summary') {
+        tabSummary.className = 'py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-dracula-purple text-dracula-bg shadow transition';
+        tabIndividual.className = 'py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 text-dracula-fg/80 hover:bg-dracula-current/40 transition';
+        renderResponsesSummary(form, responses, container);
+      } else {
+        tabIndividual.className = 'py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-dracula-cyan text-dracula-bg shadow transition';
+        tabSummary.className = 'py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 text-dracula-fg/80 hover:bg-dracula-current/40 transition';
+        renderResponsesIndividual(form, responses, container);
+      }
+    }
+
+    function renderResponsesSummary(form, responses, container) {
       container.innerHTML = form.questions.map((q, idx) => {
         const isClosed = ['radio', 'checkbox', 'dropdown', 'scale'].includes(q.type);
 
         if (isClosed) {
-          // Conteo de frecuencias para barras visuales
           const counts = {};
           if (q.type === 'scale') {
             const max = q.scaleMax || 5;
@@ -1696,12 +2021,12 @@
             <div class="bg-dracula-surface rounded-2xl border border-dracula-current/70 p-4 sm:p-5 space-y-3">
               <div class="flex items-start justify-between gap-2">
                 <h4 class="font-bold text-sm sm:text-base text-dracula-fg">${idx + 1}. ${escapeHtml(q.label)}</h4>
-                <span class="text-[11px] text-dracula-comment shrink-0">${responses.length} envíos</span>
+                <span class="text-[11px] text-dracula-comment shrink-0">${responses.length} envíos${q.type === 'checkbox' ? ' (selección múltiple)' : ''}</span>
               </div>
 
               <div class="space-y-2.5 pt-1">
                 ${entries.map(([optionLabel, count]) => {
-                  const pct = responses.length > 0 ? Math.round((count / responses.length) * 100) : 0;
+                  const pct = responses.length > 0 ? Math.min(100, Math.round((count / responses.length) * 100)) : 0;
                   return `
                     <div class="space-y-1">
                       <div class="flex items-center justify-between text-xs">
@@ -1709,7 +2034,7 @@
                         <span class="font-bold text-dracula-cyan">${count} (${pct}%)</span>
                       </div>
                       <div class="w-full h-2.5 bg-dracula-bg rounded-full overflow-hidden">
-                        <div class="h-full rounded-full transition-all duration-500" style="width: ${pct}%; background-color: ${form.accentColor || '#bd93f9'}"></div>
+                        <div class="h-full rounded-full transition-all duration-500" style="width: ${pct}%; background-color: ${escapeAttr(form.accentColor || '#bd93f9')}"></div>
                       </div>
                     </div>
                   `;
@@ -1717,44 +2042,107 @@
               </div>
             </div>
           `;
-        } else {
-          // Listado de respuestas abiertas (Texto, Párrafo, Fecha)
-          const textAnswers = responses
-            .map(r => ({ value: r.answers[q.id], date: r.submittedAt }))
-            .filter(item => item.value && String(item.value).trim() !== '');
-
-          return `
-            <div class="bg-dracula-surface rounded-2xl border border-dracula-current/70 p-4 sm:p-5 space-y-3">
-              <div class="flex items-start justify-between gap-2">
-                <h4 class="font-bold text-sm sm:text-base text-dracula-fg">${idx + 1}. ${escapeHtml(q.label)}</h4>
-                <span class="text-[11px] text-dracula-comment shrink-0">${textAnswers.length} respuestas</span>
-              </div>
-
-              <div class="max-h-52 overflow-y-auto space-y-2 pr-1">
-                ${textAnswers.length === 0
-                  ? '<p class="text-xs text-dracula-comment italic">Sin respuestas registradas.</p>'
-                  : textAnswers.map(item => `
-                    <div class="p-2.5 rounded-xl bg-dracula-bg/80 border border-dracula-current/50 text-xs flex items-center justify-between gap-3">
-                      <span class="text-dracula-fg/95">${escapeHtml(String(item.value))}</span>
-                      <span class="text-[10px] text-dracula-comment shrink-0">${new Date(item.date).toLocaleDateString('es-MX')}</span>
-                    </div>
-                  `).join('')
-                }
-              </div>
-            </div>
-          `;
         }
+
+        const textAnswers = responses
+          .map(r => ({ value: r.answers[q.id], date: r.submittedAt }))
+          .filter(item => item.value && String(item.value).trim() !== '');
+
+        return `
+          <div class="bg-dracula-surface rounded-2xl border border-dracula-current/70 p-4 sm:p-5 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <h4 class="font-bold text-sm sm:text-base text-dracula-fg">${idx + 1}. ${escapeHtml(q.label)}</h4>
+              <span class="text-[11px] text-dracula-comment shrink-0">${textAnswers.length} respuestas</span>
+            </div>
+
+            <div class="max-h-52 overflow-y-auto space-y-2 pr-1">
+              ${textAnswers.length === 0
+                ? '<p class="text-xs text-dracula-comment italic">Sin respuestas registradas.</p>'
+                : textAnswers.map(item => `
+                  <div class="p-2.5 rounded-xl bg-dracula-bg/80 border border-dracula-current/50 text-xs flex items-center justify-between gap-3">
+                    <span class="text-dracula-fg/95 whitespace-pre-wrap break-words">${escapeHtml(String(item.value))}</span>
+                    <span class="text-[10px] text-dracula-comment shrink-0">${new Date(item.date).toLocaleDateString('es-MX')}</span>
+                  </div>
+                `).join('')
+              }
+            </div>
+          </div>
+        `;
       }).join('');
+    }
+
+    function renderResponsesIndividual(form, responses, container) {
+      const ordered = responses.map((r, i) => ({ r, num: i + 1 })).reverse();
+      container.innerHTML = ordered.map(({ r, num }) => {
+        const safeRespId = escapeAttr(r.id);
+        const dateLabel = new Date(r.submittedAt).toLocaleString('es-MX');
+
+        return `
+          <div class="bg-dracula-surface rounded-2xl border border-dracula-current/70 p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-dracula-current/50">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-dracula-purple/20 text-dracula-purple">Envío #${num}</span>
+                <span class="text-[11px] text-dracula-comment">${escapeHtml(dateLabel)}</span>
+              </div>
+              <button type="button" onclick="deleteSingleResponse('${safeRespId}')" title="Eliminar envío" aria-label="Eliminar envío #${num}" class="p-1.5 rounded-lg hover:bg-dracula-red/20 text-dracula-comment hover:text-dracula-red transition">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <div class="space-y-2.5">
+              ${form.questions.map((q, qIdx) => {
+                const rawVal = r.answers ? r.answers[q.id] : '';
+                const formatted = Array.isArray(rawVal)
+                  ? (rawVal.length ? rawVal.join(', ') : '—')
+                  : (rawVal !== undefined && rawVal !== null && String(rawVal).trim() !== '' ? String(rawVal) : '—');
+                return `
+                  <div class="bg-dracula-bg/70 rounded-xl p-2.5 border border-dracula-current/40">
+                    <p class="text-[11px] font-semibold text-dracula-comment">${qIdx + 1}. ${escapeHtml(q.label)}</p>
+                    <p class="text-xs sm:text-sm text-dracula-fg mt-0.5 whitespace-pre-wrap break-words">${escapeHtml(formatted)}</p>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function deleteSingleResponse(respId) {
+      const form = getActiveForm();
+      if (!form || !form.responses) return;
+
+      openConfirmModal({
+        title: 'Eliminar envío',
+        message: '¿Deseas eliminar esta respuesta individual? Esta acción no se puede deshacer.',
+        confirmText: 'Eliminar envío',
+        danger: true,
+        onConfirm: () => {
+          form.responses = form.responses.filter(r => r.id !== respId);
+          touchForm(form);
+          saveForms();
+          renderResponses();
+          safeCreateIcons();
+          showToast('Envío eliminado', 'info');
+        }
+      });
     }
 
     function saveWebhookUrl() {
       const form = getActiveForm();
       if (!form) return;
-      const url = document.getElementById('webhook-url-input').value.trim();
-      form.webhookUrl = url;
+      const rawUrl = document.getElementById('webhook-url-input').value.trim();
+
+      if (rawUrl && !sanitizeHttpUrl(rawUrl)) {
+        showToast('La URL del Webhook debe comenzar con https:// o http://', 'error');
+        return;
+      }
+
+      form.webhookUrl = rawUrl ? sanitizeHttpUrl(rawUrl) : '';
+      touchForm(form);
       saveForms();
       renderResponses();
-      showToast(url ? 'Webhook guardado y activo' : 'Webhook desactivado', 'success');
+      safeCreateIcons();
+      showToast(form.webhookUrl ? 'Webhook guardado y activo' : 'Webhook desactivado', 'success');
     }
 
     function exportResponsesToCSV() {
@@ -1775,7 +2163,13 @@
         return [dateStr, ...cols];
       });
 
-      const escapeCsvCell = (cell) => `"${String(cell).replace(/"/g, '""')}"`;
+      const escapeCsvCell = (cell) => {
+        let text = String(cell ?? '');
+        if (/^[=+\-@\t\r]/.test(text)) {
+          text = `'${text}`;
+        }
+        return `"${text.replace(/"/g, '""')}"`;
+      };
       const csvContent = '\uFEFF' + [headers, ...rows].map(row => row.map(escapeCsvCell).join(',')).join('\n');
 
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -1795,26 +2189,157 @@
     function clearCurrentFormResponses() {
       const form = getActiveForm();
       if (!form || !form.responses || form.responses.length === 0) return;
-      form.responses = [];
-      saveForms();
-      renderResponses();
-      lucide.createIcons();
-      showToast('Respuestas eliminadas', 'info');
+
+      openConfirmModal({
+        title: 'Vaciar todas las respuestas',
+        message: `Se borrarán las ${form.responses.length} respuestas de "${form.title || 'Formulario actual'}". Te recomendamos exportar el CSV antes de continuar.`,
+        confirmText: 'Vaciar respuestas',
+        danger: true,
+        onConfirm: () => {
+          form.responses = [];
+          touchForm(form);
+          saveForms();
+          renderResponses();
+          safeCreateIcons();
+          showToast('Respuestas eliminadas', 'info');
+        }
+      });
     }
 
     // ---------------------------------------------------------
-    // 9. UTILIDADES: MODALES, CLIPBOARD Y TOASTS
+    // 9. RESPALDO E IMPORTACIÓN JSON
     // ---------------------------------------------------------
+    function exportBackupJson() {
+      const backup = {
+        app: 'FormFlow Studio',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        activeFormId: state.activeFormId,
+        forms: state.forms,
+        vault: state.vault
+      };
+
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      link.href = url;
+      link.download = `formflow_respaldo_${dateStamp}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('Respaldo JSON descargado', 'success');
+    }
+
+    function triggerImportBackup() {
+      const input = document.getElementById('backup-file-input');
+      input.value = '';
+      input.click();
+    }
+
+    function handleImportBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ''));
+          if (!parsed || !Array.isArray(parsed.forms) || !Array.isArray(parsed.vault)) {
+            showToast('El archivo JSON no tiene el formato válido de FormFlow', 'error');
+            return;
+          }
+
+          openConfirmModal({
+            title: 'Restaurar copia de seguridad',
+            message: `Se importarán ${parsed.forms.length} formularios y ${parsed.vault.length} enlaces de bóveda, reemplazando los datos actuales de este navegador.`,
+            confirmText: 'Restaurar respaldo',
+            danger: false,
+            onConfirm: () => {
+              state.forms = parsed.forms;
+              state.vault = parsed.vault;
+              state.activeFormId = parsed.activeFormId && state.forms.some(f => f.id === parsed.activeFormId)
+                ? parsed.activeFormId
+                : (state.forms[0]?.id || null);
+
+              saveForms();
+              saveVault();
+              if (state.activeFormId) {
+                try {
+                  localStorage.setItem(STORAGE_KEYS.ACTIVE_ID, state.activeFormId);
+                } catch (e) {}
+              }
+              updateHeaderContext();
+              renderDashboard();
+              safeCreateIcons();
+              showToast('Respaldo restaurado correctamente', 'success');
+            }
+          });
+        } catch (err) {
+          showToast('No se pudo leer el archivo JSON', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // ---------------------------------------------------------
+    // 10. UTILIDADES: MODALES, CONFIRMACIÓN, CLIPBOARD Y TOASTS
+    // ---------------------------------------------------------
+    function openConfirmModal({ title, message, confirmText = 'Confirmar', danger = true, onConfirm }) {
+      state.pendingConfirmAction = onConfirm;
+      document.getElementById('confirm-modal-title').textContent = title;
+      document.getElementById('confirm-modal-message').textContent = message;
+
+      const btn = document.getElementById('confirm-modal-action-btn');
+      const iconBox = document.getElementById('confirm-modal-icon');
+      btn.textContent = confirmText;
+
+      if (danger) {
+        btn.className = 'flex-1 py-2.5 rounded-xl bg-dracula-red text-dracula-bg text-xs font-bold hover:opacity-90 transition';
+        iconBox.className = 'w-10 h-10 rounded-xl bg-dracula-red/20 text-dracula-red flex items-center justify-center shrink-0';
+      } else {
+        btn.className = 'flex-1 py-2.5 rounded-xl bg-dracula-purple text-dracula-bg text-xs font-bold hover:opacity-90 transition';
+        iconBox.className = 'w-10 h-10 rounded-xl bg-dracula-purple/20 text-dracula-purple flex items-center justify-center shrink-0';
+      }
+
+      document.getElementById('confirm-modal').classList.remove('hidden');
+      safeCreateIcons();
+    }
+
+    function closeConfirmModal() {
+      state.pendingConfirmAction = null;
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    function executeConfirmModal() {
+      const action = state.pendingConfirmAction;
+      closeConfirmModal();
+      if (typeof action === 'function') {
+        action();
+      }
+    }
+
     function openHelpModal() {
       document.getElementById('help-modal').classList.remove('hidden');
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function closeHelpModal() {
       document.getElementById('help-modal').classList.add('hidden');
     }
 
-    function copyTextToClipboard(text, successMsg = 'Copiado al portapapeles') {
+    async function copyTextToClipboard(text, successMsg = 'Copiado al portapapeles') {
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(successMsg, 'success');
+          return;
+        } catch (err) {
+          // Fallback a execCommand
+        }
+      }
+
       const textarea = document.createElement('textarea');
       textarea.value = text;
       textarea.style.position = 'fixed';
@@ -1852,7 +2377,7 @@
         <span class="text-dracula-fg">${escapeHtml(message)}</span>
       `;
       container.appendChild(toast);
-      lucide.createIcons();
+      safeCreateIcons();
 
       setTimeout(() => {
         toast.style.opacity = '0';
@@ -1875,6 +2400,20 @@
     function escapeAttr(str) {
       return escapeHtml(str);
     }
+
+    // Cerrar modales con tecla Escape
+    window.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (!document.getElementById('confirm-modal').classList.contains('hidden')) {
+        closeConfirmModal();
+      } else if (!document.getElementById('qr-modal').classList.contains('hidden')) {
+        closeQrModal();
+      } else if (!document.getElementById('vault-modal').classList.contains('hidden')) {
+        closeVaultModal();
+      } else if (!document.getElementById('help-modal').classList.contains('hidden')) {
+        closeHelpModal();
+      }
+    });
 
     // Iniciar aplicación al cargar
     window.addEventListener('DOMContentLoaded', initApp);

@@ -1,0 +1,20 @@
+{
+  "name": "FormFlow Studio",
+  "short_name": "FormFlow",
+  "description": "Creador de formularios, analítica local, exportación CSV y bóveda de Google Forms con códigos QR.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#1e1f29",
+  "theme_color": "#1e1f29",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
