@@ -1,28 +1,28 @@
-# 📋 FormFlow Studio
+📋 FormFlow Studio
 
 **Creador de Formularios Móvil & Bóveda de Google Forms** — Una aplicación web progresiva (PWA) ligera, rápida y autocontenida en un solo archivo HTML diseñada para crear encuestas, gestionar enlaces de Google Forms, generar códigos QR instantáneos y analizar respuestas con exportación a CSV/Excel.
 
 ---
 
-## ✨ Características Principales
+ ✨ Características Principales
 
-### 1. 🛠️ Creador de Formularios Nativos
+ 1. 🛠️ Creador de Formularios Nativos
 * **Constructor visual táctil:** Crea formularios desde el celular o computadora con colores de acento personalizables.
 * **7 tipos de preguntas:** Texto corto, párrafo, opción múltiple, casillas de verificación, lista desplegable, escala lineal (1–5 o 1–10) y fecha.
 * **Vista previa en vivo:** Modo encuestado con validación de campos obligatorios y pantalla de confirmación.
 * **Analítica y Exportación:** Gráficos de barras con porcentajes por respuesta y descarga directa en formato **CSV (compatible con Excel)**.
 
-### 2. 🔗 Bóveda de Google Forms + Generador QR
+ 2. 🔗 Bóveda de Google Forms + Generador QR
 * **Organizador centralizado:** Guarda tus enlaces públicos (`/viewform` o `forms.gle`) y enlaces de edición (`/edit`) categorizados por cliente o proyecto.
 * **Códigos QR al instante:** Genera códigos QR en alta resolución y descárgalos en formato **PNG** listos para compartir o imprimir.
 
-### 3. 🔒 Privacidad Local-First
+ 3. 🔒 Privacidad Local-First
 * **Sin servidores intermediarios:** Todos los formularios, enlaces de la bóveda y respuestas se almacenan exclusivamente en el `localStorage` del navegador del usuario.
 * **Cero exposición en repositorios públicos:** Al alojarse como sitio estático (por ejemplo, en GitHub Pages), ningún dato creado por el usuario se guarda en el repositorio.
 
 ---
 
-## 🚀 Despliegue e Instalación
+ 🚀 Despliegue e Instalación
 
 ### Alojar en GitHub Pages
 1. Sube el archivo `index.html` a la raíz de tu repositorio.
@@ -30,14 +30,14 @@
 3. En **Source**, selecciona la rama `main` (carpeta `/root`) y guarda los cambios.
 4. Abre la URL generada por GitHub Pages en tu navegador.
 
-### Instalar como App en el teléfono (iOS / Android)
+ Instalar como App en el teléfono (iOS / Android)
 1. Abre la URL de tu sitio en **Chrome** (Android) o **Safari** (iPhone).
 2. Abre el menú del navegador y selecciona **"Agregar a la pantalla principal"**.
 3. Se creará un acceso directo para usar FormFlow Studio en pantalla completa.
 
 ---
 
-## 📊 Conexión opcional con Google Sheets (Webhook)
+ 📊 Conexión opcional con Google Sheets (Webhook)
 
 Si deseas recibir las respuestas de tus formularios nativos directamente en una hoja de cálculo de Google en tiempo real:
 
@@ -69,7 +69,7 @@ function doPost(e) {
 
 ---
 
-## 🛠️ Tecnologías Utilizadas
+ 🛠️ Tecnologías Utilizadas
 
 * **HTML5 & JavaScript (Vanilla ES6+)** — Arquitectura de archivo único sin dependencias de compilación.
 * **Tailwind CSS** — Diseño responsivo con paleta oscura (Dracula Theme).
