@@ -34,7 +34,7 @@
 1. Sube `index.html`, `manifest.webmanifest`, `sw.js` e `icon.svg` a la raíz de la rama `main`.
 2. Ve a **Settings → Pages**.
 3. En **Source**, selecciona **Deploy from a branch**, rama `main` (carpeta `/ (root)`) y guarda los cambios.
-4. Abre `https://dmdmx.github.io/forms_flow/` en tu navegador.
+4. Abre `https://[Tu_Nombre_de_usuario].github.io/forms_flow/` en tu navegador.
 
 ### Instalar como App en el teléfono (iOS / Android)
 1. Abre la URL del sitio en **Chrome** (Android) o **Safari** (iPhone).
