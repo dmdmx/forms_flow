@@ -3,6 +3,7 @@
 **Creador de Formularios Móvil & Bóveda de Google Forms** — Aplicación web progresiva (PWA) ligera, rápida y sin servidor intermedio diseñada para crear encuestas, recopilar respuestas localmente, gestionar enlaces de Google Forms, generar códigos QR instantáneos y analizar resultados con exportación a CSV/Excel.
 
 🌐 **Demo en GitHub Pages:** `https://dmdmx.github.io/forms_flow/`
+   **Demo en Browser: ** `[![Live Demo](https://img.shields.io/badge/Live_Demo-Abrir_en_Navegador-2EA44F?style=for-the-badge&logo=google-chrome&logoColor=white)](https://dmdmx.github.io/forms_flow/)`
 
 ---
 
